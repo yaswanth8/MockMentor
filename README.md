@@ -44,11 +44,11 @@ In the Claude desktop app (Mac, Windows or Linux), open MockMentor and press **I
 
 - Step 1 (done): app shell, profile intake (resume and job description upload or paste), resume vs job skill match, Claude readiness brief.
 - Step 2 (done): mock interview engine. Questions are generated from the resume and job description for the chosen type and level, asked one at a time with follow-ups, with short notes on each answer and a saved session history. An animated interviewer avatar reads questions aloud, and answers can be spoken or typed.
-- Step 3: feedback and scoring.
+- Step 3 (done): feedback and progress. Each finished session is scored by Claude per question on clarity, depth, accuracy and structure (STAR for behavioral), with a stronger sample answer for every question and a session report (score out of 100, strengths, top three improvements, topics to study). The Feedback page charts scores over time, averages by criterion and by type and level, and lists recurring weak topics with a one-click practice session.
 - Step 4: Learn and Teach modes.
 
 ## Source
 
 `app/index.html` is a backup of the published artifact page. It is a single self-contained HTML file. The artifact declares these capabilities: `db`, `user`, `sample`, `desktop`, `ui`, `tts`, `dictation`.
 
-Per-user data lives in each viewer's private area of the artifact database: the profile document, and interview sessions in its `sessions` subcollection.
+Per-user data lives in each viewer's private area of the artifact database: the profile document, interview sessions (with their score reports) in its `sessions` subcollection, and a `progress` document holding the recurring weak topics that Learn mode will use.
