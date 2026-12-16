@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MockMentor</title>
+<meta name="claude:search" content="MockMentor is an interview practice app where a candidate saves their resume, target role and a job description, then practises mock interviews at basic, intermediate and hard levels. It shows a skill match between the resume and the job description, and can ask Claude for a readiness summary. Stone and brick colour scheme with a left navigation rail, like a study planner or mock interview coach.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#5f5a53,#a8a198);--line:light-dark(#d3cec6,#3a3530);--brick:light-dark(#c8371e,#e8573c);--brickbg:light-dark(#f7dfd8,#3a1d16);--ok:light-dark(#1f6b45,#5fc48f);--okbg:light-dark(#dcefe3,#15301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4vw,46px);font-weight:700}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
+header.top{display:none}
+nav.rail{background:var(--ink);color:var(--bg);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{font-weight:700;font-size:19px;padding:4px 10px 18px;line-height:1.15}
+.brand small{display:block;font-weight:400;font-size:13px;opacity:.7;margin-top:4px}
+nav.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500}
+nav.rail a:hover{background:color-mix(in srgb,var(--bg) 12%,transparent)}
+nav.rail a[aria-current=page]{background:var(--brick);color:#fff}
+nav.rail{scrollbar-width:none}nav.rail a{white-space:nowrap}
+nav.rail a .tag{margin-left:auto;font-size:12px;opacity:.65;font-weight:400}
+nav.rail .foot{margin-top:auto;font-size:13px;opacity:.75;padding:10px}
+nav.rail svg{width:18px;height:18px;flex:none}
+main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
+.head p{color:var(--mute);max-width:62ch;margin-top:8px}
+.status{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--brick)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
+.panel+.panel{margin-top:20px}
+.panel h2{margin-bottom:4px}
+.panel .sub{color:var(--mute);font-size:15px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input[type=text],select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+textarea{min-height:170px;resize:vertical;line-height:1.5}
+.field{margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.brick{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.hint{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:14px;background:var(--bg);border:1px solid var(--line)}
+.pill.hit{background:var(--okbg);border-color:transparent;color:var(--ok)}
+.pill.miss{background:var(--brickbg);border-color:transparent;color:var(--brick)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.meter{display:flex;align-items:baseline;gap:12px;margin:6px 0 12px}
+.meter b{font-size:52px;line-height:1;font-weight:700;color:var(--brick)}
+.bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--brick);width:0;transition:width .4s}
+.list{margin:8px 0 0;padding-left:20px}
+.list li{margin-bottom:4px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
+.soon{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg);border-radius:10px}
+.steps li span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.levels div{padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.levels div b{display:block;font-size:18px}
+.levels div:nth-child(3){background:var(--brick);color:#fff;border-color:var(--brick)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.empty{padding:22px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
+.ai p+p{margin-top:8px}
+.ai h3{margin:14px 0 4px}
+.err{color:var(--brick);font-size:14px;margin-top:8px}
+[hidden]{display:none!important}
+claude-header{display:flex;align-items:center;gap:8px}
+@media(max-width:900px){.grid,.soon{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ nav.rail{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:8px 10px;z-index:5;gap:4px}
+ .brand,nav.rail .foot{display:none}
+ nav.rail a{flex:none;padding:8px 12px}
+ nav.rail a .tag{display:none}
+ .levels{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="rail" aria-label="Sections">
+  <div class="brand">MockMentor<small>Practise, get feedback, teach it back</small></div>
+  <a href="#profile" data-r="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My profile</a>
+  <a href="#interview" data-r="interview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Mock interview<span class="tag">Next</span></a>
+  <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Feedback<span class="tag">Soon</span></a>
+  <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg>Learn<span class="tag">Soon</span></a>
+  <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Teach<span class="tag">Soon</span></a>
+  <div class="foot"><span class="status"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></span>
+    <button class="btn sm alt" id="installBtn" hidden style="margin-top:10px;color:inherit;border-color:currentColor">Install desktop app</button>
+  </div>
+</nav>
+
+<main>
+<section id="v-profile">
+  <div class="head">
+    <div>
+      <h1 id="hello">Set up your interview profile</h1>
+      <p>Your resume and the job you are aiming for shape every question, lesson and score in this app. Fill this in once; it is saved to your Claude account and only you can see it.</p>
+    </div>
+    <claude-header></claude-header>
+  </div>
+
+  <div class="grid">
+    <form id="pf" autocomplete="off">
+      <div class="panel">
+        <h2>About you</h2>
+        <p class="sub">The basics the interviewer should know.</p>
+        <div class="row">
+          <div><label for="f-name">Your name</label><input type="text" id="f-name" placeholder="e.g. Priya Sharma"></div>
+          <div><label for="f-role">Target role</label><input type="text" id="f-role" placeholder="e.g. Backend engineer"></div>
+        </div>
+        <div class="row">
+          <div><label for="f-company">Target company (optional)</label><input type="text" id="f-company" placeholder="e.g. a fintech startup"></div>
+          <div><label for="f-years">Years of experience</label>
+            <select id="f-years"><option value="">Choose</option><option>Student or fresher</option><option>1 to 2 years</option><option>3 to 5 years</option><option>6 to 9 years</option><option>10+ years</option></select></div>
+        </div>
+        <div class="field"><label>Interview types to practise</label>
+          <div class="chips" id="types"></div></div>
+        <div class="field"><label>Starting difficulty</label>
+          <div class="chips" id="diff"></div></div>
+      </div>
+
+      <div class="panel">
+        <h2>Resume</h2>
+        <p class="sub">Upload a PDF, Word (.docx) or text file, or paste it below.</p>
+        <div class="tabs">
+          <span class="btn alt sm file">Upload resume<input type="file" id="f-resume-file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf"></span>
+          <span class="hint" id="resumeHint">Nothing uploaded yet</span>
+        </div>
+        <textarea id="f-resume" placeholder="Paste your resume text here"></textarea>
+      </div>
+
+      <div class="panel">
+        <h2>Job description</h2>
+        <p class="sub">Paste the posting you are preparing for. Leave it empty to practise for the role in general.</p>
+        <div class="tabs">
+          <span class="btn alt sm file">Upload file<input type="file" id="f-jd-file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf"></span>
+          <span class="hint" id="jdHint"></span>
+        </div>
+        <textarea id="f-jd" placeholder="Paste the job description here"></textarea>
+        <div class="actions" style="margin-top:16px">
+          <button class="btn brick" type="submit" id="saveBtn">Save profile</button>
+          <button class="btn alt" type="button" id="clearBtn">Clear all</button>
+          <span class="hint" id="savedAt"></span>
+        </div>
+      </div>
+    </form>
+
+    <aside>
+      <div class="panel">
+        <h2>Resume vs job match</h2>
+        <p class="sub">Skills the job asks for, checked against your resume. Updates as you type.</p>
+        <div id="matchEmpty" class="empty">Add a resume and a job description to see your match.</div>
+        <div id="match" hidden>
+          <div class="meter"><b id="mPct">0%</b><span id="mLine"></span></div>
+          <div class="bar"><i id="mBar"></i></div>
+          <h3 style="margin:16px 0 8px">You already show</h3>
+          <div class="chips" id="mHit"></div>
+          <h3 style="margin:16px 0 8px">Gaps to prepare</h3>
+          <div class="chips" id="mMiss"></div>
+          <p class="hint" style="margin-top:12px" id="mOnly"></p>
+        </div>
+      </div>
+
+      <div class="panel ai">
+        <h2>Readiness brief from Claude</h2>
+        <p class="sub">Claude reads your profile and lists strengths, gaps and the topics an interviewer will most likely probe. It runs on your own Claude plan.</p>
+        <div id="aiOut"><div class="empty">Save your profile, then ask for a brief.</div></div>
+        <div class="actions" style="margin-top:14px">
+          <button class="btn" id="aiBtn" type="button" disabled>Get my readiness brief</button>
+        </div>
+        <p class="err" id="aiErr" hidden></p>
+      </div>
+
+      <div class="panel">
+        <h2>Saved profile</h2>
+        <dl class="kv" id="summary"></dl>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section id="v-soon" hidden>
+  <div class="head"><div><h1 id="soonTitle"></h1><p id="soonLead"></p></div></div>
+  <div class="soon">
+    <div class="panel"><h2>How it will work</h2><p class="sub" id="soonWhen"></p><ol class="steps" id="soonSteps"></ol></div>
+    <div class="panel"><h2>Built from your profile</h2><p class="sub">These sessions will use what you saved.</p><dl class="kv" id="soonProfile"></dl>
+      <div id="soonLevels"></div>
+      <div class="actions" style="margin-top:16px"><a class="btn alt" href="#profile">Edit my profile</a></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES=['Technical','Behavioral','System design','Coding','HR and culture fit'];
+const DIFFS=['Basic','Intermediate','Hard'];
+const LS='ips-profile-v1';
+const blank={name:'',role:'',company:'',years:'',types:['Technical','Behavioral'],difficulty:'Basic',resume:'',jd:'',resumeFile:'',jdFile:'',brief:null,updatedAt:0};
+let P={...blank};
+let db=null,docRef=null,sample=null,dirty=false;
+
+const SKILLS=['python','java','javascript','typescript','go','golang','rust','c++','c#','.net','ruby','php','kotlin','swift','scala','sql','nosql','react','angular','vue','next.js','node.js','express','django','flask','fastapi','spring','spring boot','graphql','rest','grpc','microservices','aws','azure','gcp','docker','kubernetes','terraform','ansible','jenkins','ci/cd','github actions','linux','bash','git','postgresql','mysql','mongodb','redis','cassandra','dynamodb','elasticsearch','kafka','rabbitmq','spark','hadoop','airflow','snowflake','databricks','etl','data modeling','pandas','numpy','tensorflow','pytorch','scikit-learn','machine learning','deep learning','nlp','llm','computer vision','statistics','a/b testing','tableau','power bi','excel','html','css','tailwind','redux','jest','cypress','selenium','unit testing','tdd','system design','distributed systems','scalability','caching','load balancing','security','oauth','networking','agile','scrum','jira','product management','stakeholder management','leadership','mentoring','communication','figma','ux','android','ios','flutter','react native','salesforce','sap','servicenow','observability','prometheus','grafana','datadog','splunk','serverless','lambda','api design','oop','design patterns','data structures','algorithms'];
+const norm=t=>' '+String(t||'').toLowerCase().replace(/[^a-z0-9+#./ ]+/g,' ').replace(/\s+/g,' ')+' ';
+const has=(t,k)=>{const n=k.replace(/[.+#/]/g,m=>'\\'+m);return new RegExp('(^|[^a-z0-9])'+n+'([^a-z0-9]|$)').test(t)};
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+function setSync(state,text){$('#syncDot').className='dot '+(state||'');$('#syncText').textContent=text}
+
+function chips(el,opts,isMulti){
+  el.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+    if(isMulti){const s=new Set(P.types);s.has(v)?s.delete(v):s.add(v);P.types=[...s]}else P.difficulty=v;
+    paintChips();markDirty()};
+}
+function paintChips(){
+  document.querySelectorAll('#types .chip').forEach(b=>b.setAttribute('aria-pressed',P.types.includes(b.dataset.v)));
+  document.querySelectorAll('#diff .chip').forEach(b=>b.setAttribute('aria-pressed',P.difficulty===b.dataset.v));
+}
+const F=['name','role','company','years','resume','jd'];
+function fill(){F.forEach(k=>$('#f-'+k).value=P[k]||'');paintChips();
+  $('#resumeHint').textContent=P.resumeFile?'From '+P.resumeFile:'Nothing uploaded yet';
+  $('#jdHint').textContent=P.jdFile?'From '+P.jdFile:'';
+  render()}
+function read(){F.forEach(k=>P[k]=$('#f-'+k).value.trim()?$('#f-'+k).value:'')}
+function markDirty(){dirty=true;read();try{localStorage.setItem(LS+'-draft',JSON.stringify(P))}catch(e){}render()}
+
+function match(){
+  const r=norm(P.resume),j=norm(P.jd);
+  if(!P.resume.trim()||!P.jd.trim())return null;
+  const want=SKILLS.filter(k=>has(j,k)),hit=want.filter(k=>has(r,k)),miss=want.filter(k=>!has(r,k));
+  const extra=SKILLS.filter(k=>has(r,k)&&!has(j,k));
+  return{want,hit,miss,extra,pct:want.length?Math.round(hit.length/want.length*100):0};
+}
+function kv(el){
+  const rows=[['Name',P.name],['Target role',P.role],['Company',P.company],['Experience',P.years],['Practising',P.types.join(', ')],['Difficulty',P.difficulty],['Resume',P.resume?Math.round(P.resume.split(/\s+/).length)+' words':''],['Job description',P.jd?Math.round(P.jd.split(/\s+/).length)+' words':'']];
+  el.innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b||'Not set')}</dd>`).join('');
+}
+function render(){
+  $('#hello').textContent=P.name?`${P.name.split(' ')[0]}, your interview profile`:'Set up your interview profile';
+  const m=match();
+  $('#matchEmpty').hidden=!!m;$('#match').hidden=!m;
+  if(m){
+    $('#mPct').textContent=m.want.length?m.pct+'%':'–';
+    $('#mLine').textContent=m.want.length?`${m.hit.length} of ${m.want.length} skills the job names`:'No common skills spotted in this posting yet';
+    $('#mBar').style.width=m.pct+'%';
+    $('#mHit').innerHTML=m.hit.map(k=>`<span class="pill hit">${esc(k)}</span>`).join('')||'<span class="hint">None yet</span>';
+    $('#mMiss').innerHTML=m.miss.map(k=>`<span class="pill miss">${esc(k)}</span>`).join('')||'<span class="hint">No gaps found</span>';
+    $('#mOnly').textContent=m.extra.length?'Also on your resume: '+m.extra.slice(0,10).join(', '):'';
+  }
+  kv($('#summary'));
+  $('#aiBtn').disabled=!sample||!P.resume.trim()||!P.role.trim();
+  $('#savedAt').textContent=dirty?'Unsaved changes':(P.updatedAt?'Saved '+new Date(P.updatedAt).toLocaleString():'');
+  renderBrief();
+}
+function renderBrief(){
+  const b=P.brief,o=$('#aiOut');
+  if(!sample&&!b){o.innerHTML='<div class="empty">Open this app inside Claude to get an AI brief.</div>';return}
+  if(!b){o.innerHTML='<div class="empty">Save your profile, then ask for a brief.</div>';return}
+  const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  o.innerHTML=`<p>${esc(b.summary)}</p>
+   <h3>Strengths to lean on</h3><ul class="list">${li(b.strengths)}</ul>
+   <h3>Gaps to work on</h3><ul class="list">${li(b.gaps)}</ul>
+   <h3>Likely interview topics</h3><div class="chips">${(b.topics||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
+   <p class="hint" style="margin-top:10px">Brief made ${esc(new Date(b.at||Date.now()).toLocaleString())}</p>`;
+}
+
+/* file reading */
+const loaded={};
+function loadScript(src){return loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(s)}))}
+async function fileText(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.pdf')){
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
+    const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+    let out=[];for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();out.push(c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join(''))}
+    return out.join('\n\n');
+  }
+  if(n.endsWith('.docx')){
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return (await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }
+  return await f.text();
+}
+function wireFile(inp,key,hint){
+  $(inp).onchange=async e=>{const f=e.target.files[0];if(!f)return;$(hint).textContent='Reading '+f.name+'…';
+    try{const t=(await fileText(f)).replace(/\n{3,}/g,'\n\n').trim();if(!t)throw new Error('empty');
+      $('#f-'+key).value=t;P[key+'File']=f.name;$(hint).textContent='From '+f.name;markDirty();toast('Text pulled from '+f.name+'. Check it, then save.')}
+    catch(err){$(hint).textContent='Could not read that file. Paste the text instead.'}
+    e.target.value=''};
+}
+
+/* storage */
+async function save(){
+  read();P.updatedAt=Date.now();dirty=false;
+  try{localStorage.setItem(LS,JSON.stringify(P));localStorage.removeItem(LS+'-draft')}catch(e){}
+  if(docRef){try{await docRef.set(JSON.parse(JSON.stringify(P)));setSync('ok','Saved to your account');toast('Profile saved')}
+    catch(e){setSync('warn','Saved on this device only');toast('Saved on this device. Account sync failed.')}}
+  else toast('Profile saved on this device');
+  render();
+}
+async function connect(){
+  const timer=setTimeout(()=>{if(!docRef)setSync('warn','Saved on this device only')},10000);
+  try{
+    let c=window.claude;for(let i=0;i<25&&!c?.use;i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
+    if(!c?.use){setSync('warn','Saved on this device only');return}
+    const [d,u,s]=await Promise.all([c.use('db'),c.use('user'),c.use('sample')]);
+    sample=s;render();
+    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');
+      docRef.onSnapshot(snap=>{clearTimeout(timer);setSync('ok','Saved to your account');
+        if(snap.exists&&!dirty){const v=snap.data();if((v.updatedAt||0)>=(P.updatedAt||0)){P={...blank,...v};fill()}}
+        else if(!snap.exists&&!snap.metadata?.fromCache&&P.updatedAt&&!dirty){docRef.set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
+      },()=>{clearTimeout(timer);setSync('warn','Saved on this device only')});return}}
+    clearTimeout(timer);setSync('warn','Saved on this device only');
+  }catch(e){clearTimeout(timer);setSync('warn','Saved on this device only')}
+}
+async function install(){
+  try{const d=await window.claude?.use?.('desktop');if(!d?.install)return;const st=await d.install.state();
+    const b=$('#installBtn');
+    if(st==='available'){b.hidden=false;b.onclick=()=>d.install.request()}
+    else if(st==='installed'&&d.install.open){b.hidden=false;b.textContent='Open desktop app';b.onclick=()=>d.install.open()}
+  }catch(e){}
+}
+
+/* AI brief */
+async function brief(){
+  if(!sample)return;read();const btn=$('#aiBtn');btn.disabled=true;btn.textContent='Claude is reading…';$('#aiErr').hidden=true;
+  const prompt=`You are an experienced interview coach. Read the candidate profile and return ONLY JSON with this shape:
+{"summary":"2-3 sentences on how ready they look for this role and what the interview will focus on","strengths":["4 short points grounded in the resume"],"gaps":["4 short points where the resume does not show what the job wants"],"topics":["8 short topic names an interviewer is most likely to probe"]}
+
+Target role: ${P.role}
+Target company: ${P.company||'not given'}
+Experience: ${P.years||'not given'}
+Interview types wanted: ${P.types.join(', ')}
+
+RESUME:
+${P.resume.slice(0,12000)}
+
+JOB DESCRIPTION:
+${(P.jd||'Not given. Assume a typical posting for the target role.').slice(0,8000)}`;
+  try{const v=await sample.json(prompt,{modelTier:'default'});
+    P.brief={summary:String(v.summary||''),strengths:[].concat(v.strengths||[]).map(String),gaps:[].concat(v.gaps||[]).map(String),topics:[].concat(v.topics||[]).map(String),at:Date.now()};
+    await save();
+  }catch(e){const er=$('#aiErr');er.hidden=false;er.textContent=e?.code==='rate_limited'?'You have hit your Claude usage limit for now. Try again later.':e?.code==='not_granted'?'Claude access was not allowed for this app.':'Claude could not make a brief this time. Try again in a moment.'}
+  btn.textContent='Refresh my readiness brief';render();
+}
+
+/* routes */
+const SOON={
+ interview:{t:'Mock interview',lead:'A live interview built from your resume and target job, one question at a time, at the level you pick.',when:'Arriving in the next update.',steps:['Pick a type: technical, behavioral, system design, coding or HR.','Pick Basic, Intermediate or Hard. Hard adds follow-ups that dig into your answers.','Answer in your own words. The interviewer asks follow-ups like a real panel.','Every session is saved so you can revisit your answers.'],levels:true},
+ feedback:{t:'Feedback and scores',lead:'Clear scores for every answer and a picture of how you improve over time.',when:'Arriving after mock interviews.',steps:['Each answer is scored on clarity, depth and accuracy.','See a model answer next to yours.','Get two or three concrete tips to improve.','A progress view tracks your scores across sessions.']},
+ learn:{t:'Learn',lead:'Short lessons on the topics where your answers were weakest.',when:'Arriving with Teach mode.',steps:['Lessons are picked from your gaps and low scores.','Each lesson explains the idea with an example from your target role.','Finish with a quick check question.','Lessons you finish update your readiness.']},
+ teach:{t:'Teach',lead:'Explain a concept in your own words. Claude plays a curious student, asks questions, then grades how well you taught it.',when:'Arriving with Learn mode.',steps:['Pick a topic, or take one from your gaps.','Explain it as if to a junior colleague.','The student asks follow-up questions where your explanation was unclear.','Get a grade on accuracy, clarity and examples, with what to fix.']}
+};
+function route(){
+  let r=location.hash.slice(1);if(!['profile',...Object.keys(SOON)].includes(r))r='profile';
+  document.querySelectorAll('nav.rail a').forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#v-profile').hidden=r!=='profile';$('#v-soon').hidden=r==='profile';
+  if(r!=='profile'){const s=SOON[r];$('#soonTitle').textContent=s.t;$('#soonLead').textContent=s.lead;$('#soonWhen').textContent=s.when;
+    $('#soonSteps').innerHTML=s.steps.map((x,i)=>`<li><span>${i+1}</span><div>${esc(x)}</div></li>`).join('');
+    kv($('#soonProfile'));
+    $('#soonLevels').innerHTML=s.levels?`<div class="levels">${[['Basic','Core concepts and your own projects'],['Intermediate','Trade-offs, scenarios and why'],['Hard','Deep follow-ups and edge cases']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>`:'';}
+  window.scrollTo(0,0);
+}
+
+/* boot */
+function start(hot){
+  chips($('#types'),TYPES,true);chips($('#diff'),DIFFS,false);
+  try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)P={...blank,...s};
+    const d=JSON.parse(localStorage.getItem(LS+'-draft')||'null');if(d){P={...blank,...d};dirty=true}}catch(e){}
+  if(hot&&hot.P){P={...blank,...hot.P};dirty=!!hot.dirty}
+  fill();
+  F.forEach(k=>$('#f-'+k).addEventListener('input',markDirty));
+  $('#f-years').addEventListener('change',markDirty);
+  wireFile('#f-resume-file','resume','#resumeHint');wireFile('#f-jd-file','jd','#jdHint');
+  $('#pf').addEventListener('submit',e=>{e.preventDefault();save()});
+  $('#clearBtn').onclick=()=>{if($('#clearBtn').dataset.sure){P={...blank};dirty=true;fill();delete $('#clearBtn').dataset.sure;$('#clearBtn').textContent='Clear all';toast('Cleared. Save to keep it empty.')}
+    else{$('#clearBtn').dataset.sure=1;$('#clearBtn').textContent='Tap again to clear';setTimeout(()=>{delete $('#clearBtn').dataset.sure;$('#clearBtn').textContent='Clear all'},3000)}};
+  $('#aiBtn').onclick=brief;
+  if(P.brief)$('#aiBtn').textContent='Refresh my readiness brief';
+  addEventListener('hashchange',route);route();
+  window.claude?.hot?.snapshot?.(()=>({P,dirty}));
+  connect();install();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
