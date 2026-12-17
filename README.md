@@ -21,6 +21,8 @@ MockMentor runs inside Claude, so there is nothing to install on a server and no
 3. Go to **My profile**: add your target role, upload or paste your resume, paste the job description, pick interview types and a level, then **Save profile**.
 4. Go to **Mock interview**, choose type, level and number of questions, and press **Start interview**.
 5. To answer by voice, press **Speak your answer** and allow the microphone when asked. Press **Voice on/off** to mute the interviewer.
+6. Go to **Learn**, pick a weak topic (or type one), choose a level and press **Build lesson**. Answer the quick check at the end.
+7. Go to **Teach**, pick a topic and who you are explaining it to, then explain it by voice or typing. The listener asks follow-up questions, then Claude grades your explanation.
 
 Your profile and sessions are saved privately to your own account. Nobody else, including the app's owner, can read them.
 
@@ -45,10 +47,10 @@ In the Claude desktop app (Mac, Windows or Linux), open MockMentor and press **I
 - Step 1 (done): app shell, profile intake (resume and job description upload or paste), resume vs job skill match, Claude readiness brief.
 - Step 2 (done): mock interview engine. Questions are generated from the resume and job description for the chosen type and level, asked one at a time with follow-ups, with short notes on each answer and a saved session history. An animated interviewer avatar reads questions aloud, and answers can be spoken or typed.
 - Step 3 (done): feedback and progress. Each finished session is scored by Claude per question on clarity, depth, accuracy and structure (STAR for behavioral), with a stronger sample answer for every question and a session report (score out of 100, strengths, top three improvements, topics to study). The Feedback page charts scores over time, averages by criterion and by type and level, and lists recurring weak topics with a one-click practice session.
-- Step 4: Learn and Teach modes.
+- Step 4 (done): Learn and Teach modes. Learn builds a lesson for any topic (from interview weak topics, job-description gaps, likely interview topics, or typed in) at Basic, Intermediate or Hard level: plain explanation, a worked example for the target role, common mistakes, key points, a typical interview question with a strong answer, and a three-question quick check. Lessons can be read aloud. Teach has the candidate explain a topic to a voiced listener (a beginner, a junior colleague or an interviewer) who asks up to two or three questions about gaps; Claude then grades the explanation on accuracy, clarity, coverage and examples, lists what was missed or wrong, and gives a stronger explanation.
 
 ## Source
 
 `app/index.html` is a backup of the published artifact page. It is a single self-contained HTML file. The artifact declares these capabilities: `db`, `user`, `sample`, `desktop`, `ui`, `tts`, `dictation`.
 
-Per-user data lives in each viewer's private area of the artifact database: the profile document, interview sessions (with their score reports) in its `sessions` subcollection, and a `progress` document holding the recurring weak topics that Learn mode will use.
+Per-user data lives in each viewer's private area of the artifact database: the profile document, interview sessions (with their score reports) in its `sessions` subcollection, a `progress` document holding the recurring weak topics, and a `study` subcollection with one document per topic holding its lesson, quick-check result and teach-back sessions with grades.

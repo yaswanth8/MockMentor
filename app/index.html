@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MockMentor</title>
-<meta name="claude:search" content="MockMentor is an interview practice app. A candidate saves a resume, target role and job description, sees a skill match, then runs voiced mock interviews at basic, intermediate and hard levels with an animated interviewer that asks follow-ups. Each finished session is scored on clarity, depth, accuracy and structure with a stronger sample answer per question, and a progress dashboard charts scores over time and lists recurring weak topics. Stone and brick colours with a left navigation rail, like a study planner or interview coach.">
+<meta name="claude:search" content="MockMentor is an interview practice app. A candidate saves a resume, target role and job description, runs voiced mock interviews at basic, intermediate and hard levels, and gets each session scored with stronger sample answers and a progress dashboard. Learn mode builds short lessons with quick checks on weak topics, and Teach mode has the candidate explain a topic back to a voiced listener and grades the explanation. Stone and brick colours with a left navigation rail, like a study planner or interview coach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -91,7 +91,8 @@ claude-header{display:flex;align-items:center;gap:8px}
 .iv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 .ivmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:12px}
 .ivmeta b{color:var(--ink)}
-#ivMeta{display:flex;flex-wrap:wrap;gap:4px 14px}
+#ivMeta,#tcMeta{display:flex;flex-wrap:wrap;gap:4px 14px}
+#lnPanel{margin-top:0}
 .ivclock{margin-left:auto;font-variant-numeric:tabular-nums}
 .ivq{font-size:clamp(21px,2.4vw,28px);font-weight:600;line-height:1.3;margin:6px 0 18px}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--brick);color:#fff}
@@ -177,7 +178,32 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
 .weak li div{flex:1 1 200px}
 .weak li small{display:block;color:var(--mute);font-size:13px}
 .pts{font-size:22px;font-weight:700;color:var(--brick);font-variant-numeric:tabular-nums}
-@media(max-width:900px){.grid,.soon,.iv,.rep{grid-template-columns:minmax(0,1fr)}}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:20px;align-items:start}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.inrow{display:flex;gap:8px;margin-bottom:14px}.inrow input{flex:1}
+.tlist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:70vh;overflow:auto}
+.trow{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:10px;border:1px solid transparent;background:var(--bg);cursor:pointer;min-height:44px}
+.trow small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.trow[aria-pressed=true]{border-color:var(--brick);background:var(--brickbg)}
+.lnh{font-size:clamp(24px,3vw,32px)}
+.lesson h3{margin:20px 0 6px}
+.lesson .ans{line-height:1.6}
+.lede{font-size:19px;font-weight:500;line-height:1.45}
+.whyl{margin-top:10px;color:var(--mute)}
+.ex{margin-top:20px;padding:4px 16px 14px;border-left:4px solid var(--brick);background:var(--bg);border-radius:0 10px 10px 0}
+.iq{font-style:italic}
+.ck+.ck{margin-top:18px}
+.ckq{font-weight:600;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:1;font-weight:600}
+.opt.wrong{background:var(--brickbg);border-color:var(--brick);color:var(--brick);opacity:1}
+.ckw{margin-top:8px;font-size:15px;padding-left:12px;border-left:3px solid var(--ok)}
+.ckw.noc{border-color:var(--brick)}
+.who{font-size:13px;color:var(--mute);font-weight:600}
+.wrongl li::marker{color:var(--brick)}
+@media(max-width:900px){.grid,.soon,.iv,.rep,.ln{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.stage{grid-template-columns:84px minmax(0,1fr);gap:12px}.av{width:84px;height:84px}}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -197,8 +223,8 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <a href="#profile" data-r="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My profile</a>
   <a href="#interview" data-r="interview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Mock interview</a>
   <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Feedback</a>
-  <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg>Learn<span class="tag">Soon</span></a>
-  <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Teach<span class="tag">Soon</span></a>
+  <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg>Learn</a>
+  <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Teach</a>
   <div class="foot"><span class="status"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></span>
     <button class="btn sm alt" id="installBtn" hidden style="margin-top:10px;color:inherit;border-color:currentColor">Install desktop app</button>
   </div>
@@ -432,7 +458,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     <div class="grid" style="margin-top:20px">
       <div class="panel">
         <h2>Recurring weak topics</h2>
-        <p class="sub">Topics where your answers fell short, most frequent first. Learn mode builds lessons from this list.</p>
+        <p class="sub">Topics where your answers fell short, most frequent first. Learn and Teach start from this list.</p>
         <div id="fbWeakEmpty" class="empty" hidden>No weak topics flagged yet. Nice.</div>
         <ul class="weak" id="fbWeak"></ul>
       </div>
@@ -458,14 +484,128 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   </div>
 </section>
 
-<section id="v-soon" hidden>
-  <div class="head"><div><h1 id="soonTitle"></h1><p id="soonLead"></p></div></div>
-  <div class="soon">
-    <div class="panel"><h2>How it will work</h2><p class="sub" id="soonWhen"></p><ol class="steps" id="soonSteps"></ol></div>
-    <div class="panel"><h2>Built from your profile</h2><p class="sub">These sessions will use what you saved.</p><dl class="kv" id="soonProfile"></dl>
-      <div id="soonLevels"></div>
-      <div class="actions" style="margin-top:16px"><a class="btn alt" href="#profile">Edit my profile</a></div>
+<section id="v-learn" hidden>
+  <div class="head">
+    <div>
+      <h1 id="lnTitle">Learn</h1>
+      <p>Short lessons on the topics your interviews flagged, the gaps between your resume and the job, or anything you type. Each lesson ends with a quick check, then you can teach it back.</p>
     </div>
+  </div>
+  <div class="ln">
+    <aside class="panel">
+      <h2>Topics</h2>
+      <p class="sub">Weakest first. Pick one to study.</p>
+      <form class="inrow" id="lnForm" autocomplete="off"><label for="lnCustom" class="sr">Learn any topic</label><input type="text" id="lnCustom" placeholder="Learn any topic, e.g. Database indexing"><button class="btn sm" type="submit">Open</button></form>
+      <div id="lnTopics"></div>
+    </aside>
+    <div>
+      <div class="panel" id="lnEmpty">
+        <h2>Pick a topic to start</h2>
+        <p class="sub">Claude writes a lesson for your target role at the level you choose: the idea in plain words, a worked example, common mistakes, how an interviewer asks about it, and three quick check questions.</p>
+        <ol class="steps"><li><span>1</span><div>Pick a topic on the left, or type one.</div></li><li><span>2</span><div>Read the lesson, or have it read to you.</div></li><li><span>3</span><div>Answer the quick check.</div></li><li><span>4</span><div>Teach it back and get graded on how well you explain it.</div></li></ol>
+      </div>
+      <div class="panel" id="lnPanel" hidden>
+        <p class="ivmeta" id="lnMeta"></p>
+        <h2 id="lnH" class="lnh"></h2>
+        <div class="field" style="margin-top:14px"><label>Level</label><div class="chips" id="lnLevel"></div><p class="hint" id="lnLevelHint" style="margin-top:8px"></p></div>
+        <div class="actions">
+          <button class="btn brick" type="button" id="lnGo">Build lesson</button>
+          <button class="btn alt" type="button" id="lnListen" hidden></button>
+          <span class="hint" id="lnHint"></span>
+        </div>
+        <p class="err" id="lnErr" hidden></p>
+      </div>
+      <div class="panel lesson" id="lnBody" hidden></div>
+      <div class="panel" id="lnCheck" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-teach" hidden>
+  <div class="head">
+    <div>
+      <h1 id="tcTitle">Teach it back</h1>
+      <p id="tcLead">Explain a topic in your own words, by voice or typing. Your listener asks about whatever was unclear, then Claude grades the explanation and shows what you missed. If you can teach it, you can answer it in an interview.</p>
+    </div>
+  </div>
+  <div id="tcSetup" class="iv">
+    <div class="panel">
+      <h2>Pick what to teach</h2>
+      <p class="sub" id="tcCtx">Topics come from your interviews, your profile and the lessons you studied.</p>
+      <div class="field"><label>Topic</label><div class="chips" id="tcTopics"></div></div>
+      <div class="field"><label for="tcCustom">Or type a topic</label><input type="text" id="tcCustom" placeholder="e.g. How HTTPS works"></div>
+      <div class="field"><label>Who you are teaching</label><div class="chips" id="tcAud"></div><p class="hint" id="tcAudHint" style="margin-top:8px"></p></div>
+      <div class="actions">
+        <button class="btn brick" type="button" id="tcStart">Start teaching</button>
+        <span class="hint" id="tcStartHint"></span>
+      </div>
+    </div>
+    <aside class="panel">
+      <h2>Past explanations</h2>
+      <p class="sub">Continue one, or reread your grade.</p>
+      <div id="tcHistEmpty" class="empty">Nothing taught yet. Your first explanation will show here.</div>
+      <ul class="hist" id="tcHist"></ul>
+    </aside>
+  </div>
+
+  <div id="tcRun" class="iv" hidden>
+    <div class="panel">
+      <div class="ivmeta"><span id="tcMeta"></span></div>
+      <div class="stage">
+        <div class="avwrap">
+          <svg class="av" id="tav" viewBox="0 0 120 120" role="img" aria-label="Your listener">
+            <defs><clipPath id="tavc"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+            <circle cx="60" cy="60" r="60" fill="var(--ok)"/>
+            <g clip-path="url(#tavc)">
+              <path d="M14 122c4-24 22-35 46-35s42 11 46 35z" fill="#e9b949"/>
+              <rect x="52" y="70" width="16" height="20" rx="4" fill="#8d5a3b"/>
+              <g class="head">
+                <ellipse cx="38" cy="56" rx="4" ry="6" fill="#94603f"/><ellipse cx="82" cy="56" rx="4" ry="6" fill="#94603f"/>
+                <ellipse cx="60" cy="53" rx="23" ry="27" fill="#a56c48"/>
+                <path d="M35 54c-4-24 10-36 26-36 17 0 29 13 24 36-3-10-6-15-10-18-6 4-14 4-22 2-7 3-13 9-18 16z" fill="#3b2a1e"/>
+                <path d="M46 44q5-4 10-1M64 43q5-3 10 1" stroke="#3b2a1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                <g class="look"><g class="eyes"><ellipse cx="51" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/><ellipse cx="69" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/></g></g>
+                <circle cx="51" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><circle cx="69" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><path d="M58 54h4" stroke="#1d1a17" stroke-width="1.6"/>
+                <path d="M60 58q-2 5 1 6" stroke="#7d4c2f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                <ellipse class="mouth" cx="60" cy="71" rx="5" ry="1.8" fill="#6b2a1f"/>
+              </g>
+            </g>
+          </svg>
+          <p class="avcap" id="tavCap" aria-live="polite"></p>
+        </div>
+        <div>
+          <p class="who" id="tcWho"></p>
+          <p class="ivq" id="tcQ" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="vbar">
+        <button class="btn sm alt" type="button" id="tVoice" hidden></button>
+        <button class="btn sm alt" type="button" id="tReplay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Hear it again</button>
+        <button class="btn sm alt" type="button" id="tStop" hidden>Stop speaking</button>
+        <button class="btn sm alt mic" type="button" id="tMic" hidden></button>
+        <span class="hint" id="tHint"></span>
+      </div>
+      <label for="tcA">Your explanation</label>
+      <textarea id="tcA" placeholder="Explain it the way you would out loud. Ctrl+Enter sends it."></textarea>
+      <p class="partial" id="tPartial" aria-live="polite"></p>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn brick" type="button" id="tcSend">Send</button>
+        <button class="btn alt" type="button" id="tcDone">Grade me now</button>
+        <button class="btn alt" type="button" id="tcLeave">Save and leave</button>
+      </div>
+      <p class="hint" id="tcBusy" hidden style="margin-top:12px"><span class="wait"><i></i><i></i><i></i></span> <span id="tcBusyText">Thinking about what you said…</span></p>
+      <p class="err" id="tcRunErr" hidden></p>
+    </div>
+    <aside class="panel">
+      <h2>The conversation</h2>
+      <p class="sub" id="tcRunSub"></p>
+      <div class="log" id="tcLog"></div>
+    </aside>
+  </div>
+
+  <div id="tcReview" hidden>
+    <div class="panel" id="tcGrade"></div>
+    <div class="panel" id="tcTrans"></div>
   </div>
 </section>
 </main>
@@ -537,6 +677,8 @@ function render(){
   renderBrief();
   ivRender();
   fbRender();
+  lnRender();
+  if(TC.mode==='setup')tcRender();
 }
 function renderBrief(){
   const b=P.brief,o=$('#aiOut');
@@ -592,7 +734,7 @@ async function connect(){
     if(!c?.use){setSync('warn','Saved on this device only');return}
     const [d,u,s]=await Promise.all([c.use('db'),c.use('user'),c.use('sample')]);
     sample=s;render();
-    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');progRef=db.doc('data/users/'+id+'/progress');initSessions(docRef);
+    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');progRef=db.doc('data/users/'+id+'/progress');initSessions(docRef);initStudy(docRef);
       docRef.onSnapshot(snap=>{clearTimeout(timer);setSync('ok','Saved to your account');
         if(snap.exists&&!dirty){const v=snap.data();if((v.updatedAt||0)>=(P.updatedAt||0)){P={...blank,...v};fill()}}
         else if(!snap.exists&&!snap.metadata?.fromCache&&P.updatedAt&&!dirty){docRef.set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
@@ -741,7 +883,7 @@ const tone=v=>v>=8?'hi':v<=4?'lo':'';
 const band=v=>v>=80?'Strong. You would likely pass this round.':v>=65?'Solid, with a few clear gaps.':v>=50?'Getting there. Work on the improvements below.':'Needs more practice on this type and level.';
 const sdate=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
 function groupsOf(x){return x.plan.map((q,i)=>({q,i,ts:x.turns.filter(t=>t.qi===i)})).filter(g=>g.ts.length)}
-function dimsHtml(d){return DIMS.map(([k,l])=>{const v=Math.max(0,Math.min(10,+d[k]||0));return `<div class="dim"><span>${l}</span><div class="bar"><i style="width:${v*10}%"></i></div><b>${v}</b></div>`}).join('')}
+function dimsHtml(d,defs=DIMS){return defs.map(([k,l])=>{const v=Math.max(0,Math.min(10,+d[k]||0));return `<div class="dim"><span>${l}</span><div class="bar"><i style="width:${v*10}%"></i></div><b>${v}</b></div>`}).join('')}
 function itemHtml(o){const s=scoreOf(o);
   return `<div class="qv"><div class="sc"><span class="${o.skipped?'lo':tone(s)}"><b>${o.skipped?'Skipped':s+' / 10'}</b></span>${o.skipped?'':DIMS.map(([k,l])=>`<span class="${tone(o[k])}">${l} ${+o[k]}</span>`).join('')}</div>
   ${o.verdict?`<p>${esc(o.verdict)}</p>`:''}${o.model?`<details class="model"><summary>Stronger answer</summary><p class="ans">${esc(o.model)}</p></details>`:''}</div>`}
@@ -854,7 +996,7 @@ function fbRender(){
   const W=FB.type==='All'?WEAK:WEAK.filter(w=>w.type===FB.type);
   $('#fbWeakEmpty').hidden=W.length>0;
   $('#fbWeak').innerHTML=W.slice(0,10).map(w=>`<li><div><b>${esc(w.topic)}</b><small>${w.count>1?'Flagged in '+w.count+' sessions':'Flagged once'} · last ${esc(sdate(w.lastAt))} · ${esc(w.type)}${w.why?' · '+esc(w.why):''}</small></div>
-    <button class="btn sm alt" data-practise="${esc(w.topic)}">Practise this</button></li>`).join('');
+    <button class="btn sm alt" data-learn="${esc(w.topic)}">Learn</button><button class="btn sm alt" data-teach="${esc(w.topic)}">Teach it</button><button class="btn sm alt" data-practise="${esc(w.topic)}">Practise this</button></li>`).join('');
   $('#fbList').innerHTML=S.slice().reverse().slice(0,15).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${x.report.answered??''} of ${x.n} answered${x.report.improve[0]?' · Next: '+esc(x.report.improve[0]):''}</small></div>
     <span class="pts">${+x.report.overall}</span><button class="btn sm alt" data-open="${esc(x.id)}">Open report</button></li>`).join('');
 }
@@ -887,6 +1029,8 @@ function fbBoot(){
   document.addEventListener('click',e=>{
     const s=e.target.closest('[data-score]');if(s){scoreSession(s.dataset.score);return}
     const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;ivMode='review';location.hash='#interview';return}
+    const l=e.target.closest('[data-learn]');if(l){const w=WEAK.find(z=>z.topic===l.dataset.learn);lnOpen(w?{topic:w.topic,src:w.count>1?`Flagged in ${w.count} interviews`:'Flagged in an interview',why:w.why,type:w.type}:{topic:l.dataset.learn});location.hash='#learn';return}
+    const tt=e.target.closest('[data-teach]');if(tt){const k=skey(tt.dataset.teach);stGet({topic:tt.dataset.teach,src:WEAK.some(z=>skey(z.topic)===k)?'Flagged in an interview':'Your topic'});TC={...TC,mode:'setup',pick:k,err:''};$('#tcCustom').value='';location.hash='#teach';tcRender();return}
     const p=e.target.closest('[data-practise]');if(p){const w=WEAK.find(z=>z.topic===p.dataset.practise);
       IV={...IV,type:w?.type||IV.type,level:w?.level||IV.level,focus:p.dataset.practise};$('#ivFocus').value=IV.focus;ivMode='setup';cur=null;location.hash='#interview';toast('Focus set to '+p.dataset.practise)}
   });
@@ -986,54 +1130,376 @@ function ivBoot(hot){
   setInterval(()=>{if(ivMode==='run'&&!$('#v-interview').hidden&&!busy)$('#ivClock').textContent=fmt((Date.now()-qStart)/1000);if(lastType&&Date.now()-lastType>1600){lastType=0;avSet()}},1000);
 }
 
-/* interviewer voice and avatar */
-let tts=null,dict=null,voiceOn=true,ttsState='idle',dictState='idle',fakeTalk=0,lastType=0;
+/* study store: one doc per topic, shared by Learn and Teach */
+const LGL={Basic:'core definitions, how it works and a simple example',Intermediate:'how it is used in practice, trade-offs and when to choose it',Hard:'internals, edge cases, failure modes and behaviour at scale'};
+const AUD=[['Basic','A beginner','Sam has never heard of it and asks what words and steps mean.'],['Intermediate','A junior colleague','Sam knows the basics and asks how, why and for examples.'],['Hard','An interviewer','A senior interviewer probes edge cases, trade-offs and loose wording.']];
+const TMAX={Basic:2,Intermediate:2,Hard:3};
+const TD=[['accuracy','Accuracy'],['clarity','Clarity'],['completeness','Coverage'],['examples','Examples']];
+const PERS={Basic:'Sam, a curious beginner who has never heard of the topic. Sam asks simple questions about words or steps that were not explained',Intermediate:'Sam, a junior engineer who knows the basics. Sam asks how and why questions, and for a concrete example when one is missing',Hard:'a sharp senior interviewer. You probe edge cases, trade-offs, failure modes and imprecise wording'};
+const OPEN={Basic:t=>`Hi! People keep mentioning ${t}, but I have no idea what it is. Could you explain it to me from the start?`,Intermediate:t=>`Hey, I know a little about ${t} but I've never really got it. How does it work, and when would we use it?`,Hard:t=>`Let's talk about ${t}. Walk me through it as you would in an interview: what it is, how it works, and where it gets tricky.`};
+const SAM_VOICE='airy';
+let ST={},stCol=null,LN={key:'',topic:'',src:'',why:'',type:'',level:'',err:''},lnBusy=false,TC={mode:'setup',key:'',id:'',pick:'',level:'Intermediate',err:''},tBusy=false,tKey='';
+const stq={};
+const skey=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60)||'topic';
+const stList=()=>Object.values(ST).filter(s=>s&&s.key&&(s.lesson||(s.teach||[]).length)).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+function stLs(){try{localStorage.setItem('ips-study-v1',JSON.stringify(stList().slice(0,25)))}catch(e){}}
+function stLoad(){try{(JSON.parse(localStorage.getItem('ips-study-v1')||'[]')).forEach(s=>{if(s&&s.key)ST[s.key]=s})}catch(e){}}
+function persistSt(s){s.updatedAt=Date.now();ST[s.key]=s;stLs();
+  if(stCol){const body=JSON.parse(JSON.stringify(s));
+    stq[s.key]=(stq[s.key]||Promise.resolve()).then(()=>stCol.doc(s.key).set(body)).catch(e=>{if(e?.code==='quota_exceeded')toast('Your saved lessons are full. Delete a few old explanations.')})}}
+function initStudy(ref){
+  if(stCol)return;stCol=ref.collection('study');
+  stCol.orderBy('updatedAt','desc').limit(60).onSnapshot(snap=>{
+    const seen=new Set();
+    snap.docs.forEach(d=>{seen.add(d.id);const v=d.data();if(!v||!v.key)return;
+      if(TC.mode==='run'&&TC.key===d.id)return;
+      const mine=ST[d.id];if(!mine||(v.updatedAt||0)>(mine.updatedAt||0))ST[d.id]=JSON.parse(JSON.stringify(v))});
+    if(!snap.metadata.fromCache&&snap.size<60)stList().forEach(s=>{if(!seen.has(s.key))persistSt(s)});
+    stLs();lnRender();if(TC.mode!=='run')tcRender();
+  },()=>{});
+}
+function stGet(t){const k=skey(t.topic);
+  return ST[k]||(ST[k]={key:k,topic:String(t.topic).trim().slice(0,80),src:t.src||'Your topic',why:t.why||'',type:t.type||'',lesson:null,check:null,teach:[],createdAt:Date.now(),updatedAt:Date.now()})}
+const lastGrade=s=>(s?.teach||[]).filter(t=>t.grade).slice(-1)[0]?.grade||null;
+const UPS=['sql','nosql','aws','gcp','etl','nlp','llm','ci/cd','oop','tdd','ux','sap','rest','grpc','ios','html','css','php','a/b testing','api design'];
+const skillName=k=>UPS.includes(k)?k.replace(/^[a-z/]+/,m=>m.toUpperCase()):/^[a-z]/.test(k)?k[0].toUpperCase()+k.slice(1):k;
+function topicPool(){
+  const out=[],seen=new Set(),add=(topic,src,why,type)=>{topic=String(topic||'').trim();if(!topic)return;const k=skey(topic);if(seen.has(k))return;seen.add(k);
+    out.push({topic:ST[k]?.topic||topic,key:k,src,why:why||'',type:type||''})};
+  WEAK.forEach(w=>add(w.topic,w.count>1?`Flagged in ${w.count} interviews`:'Flagged in an interview',w.why,w.type));
+  (match()?.miss||[]).forEach(k=>add(skillName(k),'The job asks for it; your resume does not show it'));
+  (P.brief?.topics||[]).forEach(t=>add(t,'Likely interview topic'));
+  stList().forEach(s=>add(s.topic,s.src||'Your topic',s.why,s.type));
+  return out;
+}
+function stStatus(s){if(!s)return'';const g=lastGrade(s),a=[];
+  if(s.check)a.push(`Check ${s.check.score}/${s.check.of}`);else if(s.lesson)a.push('Lesson ready');
+  if(g)a.push(`Taught ${g.overall}`);return a.join(' · ')}
+
+/* learn */
+function lessonPrompt(s,level){
+  return `You are a patient, expert tutor preparing a candidate for a ${P.role||'software'} interview${P.company?' at '+P.company:''}. Teach the topic "${s.topic}" at ${level} level: ${LGL[level]}.
+Why it came up: ${s.why||s.src||'the candidate chose it'}.
+Candidate experience: ${P.years||'not given'}.
+Write for someone who will be asked about this in an interview: plain words, concrete, no filler. Tie examples to the target role's day-to-day work and, where it fits naturally, to projects on their resume. Never invent facts about the candidate.
+
+Return ONLY JSON:
+{"summary":"one sentence: what it is",
+"why":"one or two sentences on why interviewers ask about it for this role",
+"sections":[{"h":"short heading","body":"60 to 120 words"}],
+"example":{"title":"short title","body":"a worked example from the role's real work, 80 to 150 words; short code or pseudocode only if the topic is about code, with line breaks"},
+"pitfalls":["3 common mistakes or misconceptions, one sentence each"],
+"interview":{"q":"a typical interview question on it at this level","a":"a strong 60 to 100 word spoken answer, first person"},
+"keyPoints":["4 to 6 points a good explanation of this topic must cover"],
+"checks":[{"q":"question","options":["four options"],"answer":0,"why":"one sentence on why the answer is right"}]}
+Use 3 or 4 sections and exactly 3 checks. "answer" is the index of the correct option; vary its position.
+
+Candidate resume, for context:
+${(P.resume||'Not given.').slice(0,3000)}`;
+}
+function mkLesson(v,level){
+  const S=x=>String(x??'').trim(),A=(a,n)=>[].concat(a||[]).map(S).filter(Boolean).slice(0,n);
+  return{v:1,at:Date.now(),level,summary:S(v?.summary),why:S(v?.why),
+    sections:[].concat(v?.sections||[]).filter(x=>x&&x.body).slice(0,5).map(x=>({h:S(x.h),body:S(x.body)})),
+    example:v?.example?.body?{title:S(v.example.title),body:S(v.example.body)}:null,
+    pitfalls:A(v?.pitfalls,4),interview:v?.interview?.q?{q:S(v.interview.q),a:S(v.interview.a)}:null,
+    keyPoints:A(v?.keyPoints,6),
+    checks:[].concat(v?.checks||[]).filter(c=>c&&c.q&&Array.isArray(c.options)&&c.options.length>1).slice(0,3).map(c=>{const o=c.options.slice(0,5).map(S);return{q:S(c.q),options:o,answer:Math.max(0,Math.min(o.length-1,Math.round(+c.answer||0))),why:S(c.why)}}),
+    picked:[]};
+}
+function lnOpen(t){if(!t||!t.topic)return;const s=ST[skey(t.topic)];
+  LN={key:skey(t.topic),topic:s?.topic||String(t.topic).trim().slice(0,80),src:t.src||s?.src||'Your topic',why:t.why||s?.why||'',type:t.type||s?.type||'',level:s?.lesson?.level||P.difficulty||'Basic',err:''};
+  hush();lnRender();}
+function lnRender(){
+  if($('#v-learn').hidden)return;
+  const pool=topicPool();
+  if(LN.key&&!pool.some(t=>t.key===LN.key))pool.unshift({topic:LN.topic,key:LN.key,src:LN.src});
+  $('#lnTopics').innerHTML=pool.length?`<ul class="tlist">${pool.slice(0,30).map(t=>{const st=stStatus(ST[t.key]);
+    return `<li><button type="button" class="trow" data-lt="${esc(t.key)}" aria-pressed="${LN.key===t.key}"><b>${esc(t.topic)}</b><small>${esc(t.src)}${st?' · '+esc(st):''}</small></button></li>`}).join('')}</ul>`
+    :'<div class="empty">No topics yet. Finish a scored mock interview, add a job description to your profile, or type a topic above.</div>';
+  const has=!!LN.key;$('#lnEmpty').hidden=has;$('#lnPanel').hidden=!has;
+  const s=ST[LN.key],L=s?.lesson;
+  $('#lnBody').hidden=!has||!L;$('#lnCheck').hidden=!has||!L||!L.checks.length;
+  if(!has)return;
+  $('#lnTitle').textContent='Learn: '+LN.topic;
+  $('#lnMeta').textContent=[LN.src,L?'Lesson at '+L.level+' level, '+sdate(L.at):''].filter(Boolean).join(' · ');
+  $('#lnH').textContent=LN.topic;
+  chipRow($('#lnLevel'),DIFFS,()=>LN.level,v=>{LN.level=v;lnRender()});
+  $('#lnLevelHint').textContent=LN.level+' covers '+LGL[LN.level]+'.';
+  const g=$('#lnGo');g.disabled=lnBusy||!sample;
+  g.textContent=lnBusy?'Writing your lesson…':!L?'Build lesson':L.level!==LN.level?'Rebuild at '+LN.level:'Rebuild lesson';
+  g.classList.toggle('brick',!L||L.level!==LN.level);g.classList.toggle('alt',!!L&&L.level===LN.level);
+  $('#lnHint').innerHTML=lnBusy?'<span class="wait"><i></i><i></i><i></i></span> About 20 seconds':!sample?'Open MockMentor inside Claude to build lessons. It uses your own Claude plan.':'';
+  $('#lnErr').hidden=!LN.err;$('#lnErr').textContent=LN.err||'';
+  lnListenRender();
+  if(!L)return;
+  const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('#lnBody').innerHTML=`${L.summary?`<p class="lede">${esc(L.summary)}</p>`:''}${L.why?`<p class="whyl"><b>Why interviewers ask:</b> ${esc(L.why)}</p>`:''}
+    ${L.sections.map(x=>`<h3>${esc(x.h)}</h3><p class="ans">${esc(x.body)}</p>`).join('')}
+    ${L.example?`<div class="ex"><h3>Example: ${esc(L.example.title)}</h3><p class="ans">${esc(L.example.body)}</p></div>`:''}
+    ${L.pitfalls.length?`<h3>Common mistakes</h3><ul class="list">${li(L.pitfalls)}</ul>`:''}
+    ${L.keyPoints.length?`<h3>A good explanation covers</h3><ul class="list">${li(L.keyPoints)}</ul>`:''}
+    ${L.interview?`<h3>How an interviewer asks it</h3><p class="iq">${esc(L.interview.q)}</p><details class="model"><summary>A strong answer</summary><p class="ans">${esc(L.interview.a)}</p></details>`:''}`;
+  if(!L.checks.length)return;
+  const pk=L.picked||[],done=L.checks.every((c,i)=>pk[i]!=null),sc=L.checks.filter((c,i)=>pk[i]===c.answer).length;
+  $('#lnCheck').innerHTML=`<h2>Quick check</h2><p class="sub">${done?`You got ${sc} of ${L.checks.length}.`:'Three questions. Pick an answer to see if it is right.'}</p>`+
+    L.checks.map((c,i)=>{const p=pk[i];return `<div class="ck"><p class="ckq">${i+1}. ${esc(c.q)}</p><div class="opts">${c.options.map((o,j)=>{
+      const cls=p==null?'':j===c.answer?' right':j===p?' wrong':'';
+      return `<button type="button" class="opt${cls}" data-ck="${i}" data-op="${j}" ${p!=null?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
+      ${p!=null?`<p class="ckw ${p===c.answer?'okc':'noc'}">${p===c.answer?'Right.':'Not quite.'} ${esc(c.why)}</p>`:''}</div>`}).join('')+
+    (done?`<div class="actions" style="margin-top:18px"><button class="btn brick" type="button" data-teach="${esc(LN.topic)}">Teach it back</button>
+      <button class="btn alt" type="button" data-practise="${esc(LN.topic)}">Practise in a mock interview</button>
+      <button class="btn alt" type="button" id="lnRetry">Try the check again</button></div>
+      <p class="hint" style="margin-top:10px">${sc===L.checks.length?'Full marks. Explaining it out loud is the next test.':'Reread the parts you missed, then try teaching it. Gaps show up fast when you explain.'}</p>`:'');
+}
+function lnListenRender(){
+  const b=$('#lnListen'),L=ST[LN.key]?.lesson;if(!b)return;
+  b.hidden=!tts||!L;const on=ttsWho==='ln'&&(ttsState==='speaking'||ttsState==='starting');
+  b.innerHTML=SPK+(on?'Stop reading':'Read it to me');
+}
+async function lnBuild(){
+  if(lnBusy||!sample||!LN.key)return;
+  const s=stGet(LN),level=LN.level;lnBusy=true;LN.err='';hush();lnRender();
+  try{const v=await sample.json(lessonPrompt(s,level),{modelTier:'default'});
+    const L=mkLesson(v,level);if(!L.sections.length)throw new Error('empty');
+    s.lesson=L;s.check=null;persistSt(s);toast('Your lesson is ready')}
+  catch(e){LN.err=aiErr(e)}
+  lnBusy=false;lnRender();
+}
+function lnSpeak(){
+  if(!tts)return;if(ttsWho==='ln'&&tts.active()){hush();return}
+  const L=ST[LN.key]?.lesson;if(!L)return;
+  const parts=[L.summary,L.why,...L.sections.map(x=>x.h+'. '+x.body),L.example?'An example. '+L.example.title+'. '+L.example.body:''].filter(Boolean).map(x=>({text:x.slice(0,1900),language:'en'}));
+  ttsWho='ln';tts.speak(parts).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}});
+}
+function lnBoot(){
+  $('#lnForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#lnCustom').value.trim();if(!v)return;lnOpen({topic:v,src:'Your topic'});$('#lnCustom').value='';window.scrollTo(0,0)});
+  $('#lnTopics').onclick=e=>{const b=e.target.closest('[data-lt]');if(!b)return;const t=topicPool().find(x=>x.key===b.dataset.lt)||(b.dataset.lt===LN.key?LN:null);if(t)lnOpen(t);if(innerWidth<900)$('#lnPanel').scrollIntoView({behavior:'smooth'})};
+  $('#lnGo').onclick=lnBuild;
+  $('#lnListen').onclick=lnSpeak;
+  $('#lnCheck').addEventListener('click',e=>{
+    if(e.target.closest('#lnRetry')){const s=ST[LN.key];if(s?.lesson){s.lesson.picked=[];persistSt(s);lnRender()}return}
+    const b=e.target.closest('[data-ck]');if(!b)return;const s=ST[LN.key],L=s?.lesson;if(!L)return;
+    const i=+b.dataset.ck;L.picked=L.picked||[];if(L.picked[i]!=null)return;L.picked[i]=+b.dataset.op;
+    if(L.checks.every((c,k)=>L.picked[k]!=null)){const sc=L.checks.filter((c,k)=>L.picked[k]===c.answer).length;
+      if(!s.check||sc>=s.check.score||s.check.at<L.at)s.check={score:sc,of:L.checks.length,at:Date.now()};s.learnedAt=Date.now()}
+    persistSt(s);lnRender()});
+}
+
+/* teach */
+const audOf=l=>AUD.find(a=>a[0]===l)||AUD[1];
+function convo(t){return t.turns.map(x=>(x.who==='you'?'Candidate: ':'Listener: ')+String(x.text).slice(0,3000)).join('\n\n')}
+function kpText(s){const k=s.lesson?.keyPoints||[];return k.length?'Key points a full explanation covers:\n- '+k.join('\n- ')+'\n':''}
+function studentPrompt(s,t,left){
+  return `You are ${PERS[t.level]}. A candidate preparing for a ${P.role||'tech'} interview is explaining "${s.topic}" to you, to practise explaining it clearly.
+${kpText(s)}
+Conversation so far:
+${convo(t)}
+
+Reply in character, as speech, in one or two sentences, to "you" the candidate. If anything they said was unclear, vague or wrong, or a key point is still missing, ask ONE question about it without giving the answer away. If the explanation now covers the topic well for someone like you, set "done" to true and just thank them briefly.${left<=1?' This is your last question.':''}
+Return ONLY JSON: {"say":"...","done":false}`;
+}
+function gradePrompt(s,t){
+  return `You are an expert ${P.role||'technical'} interviewer and teaching coach. The candidate practised explaining "${s.topic}" to ${audOf(t.level)[1].toLowerCase()} (${t.level} level: ${LGL[t.level]}). Grade the candidate's explanation across the whole conversation, including how they answered the listener's questions.
+${kpText(s)}
+Score each from 0 to 10, calibrated for this listener. 5 is an average explanation, 8 or more would impress an interviewer, 3 or less is confused or wrong:
+- accuracy: correct, with no misconceptions
+- clarity: plain words, logical order, pitched at the listener
+- completeness: covers the key points for this level and answers the listener's questions
+- examples: concrete examples or analogies that make it stick
+
+Return ONLY JSON: {"accuracy":0,"clarity":0,"completeness":0,"examples":0,"summary":"2 sentences to the candidate as you","nailed":["2 or 3 specific things done well"],"missed":["0 to 4 key points left out or too thin"],"wrong":["0 to 3 statements that were incorrect or misleading, each followed by the correction"],"better":"a stronger explanation for this listener, 120 to 180 words, first person, the way it would be said out loud"}
+
+CONVERSATION:
+${convo(t)}`;
+}
+function mkGrade(v){
+  const cl=n=>Math.max(0,Math.min(10,Math.round(+n||0))),A=(a,n)=>[].concat(a||[]).map(x=>String(x).trim()).filter(Boolean).slice(0,n);
+  const g={at:Date.now(),summary:String(v?.summary||''),nailed:A(v?.nailed,3),missed:A(v?.missed,4),wrong:A(v?.wrong,3),better:String(v?.better||'')};
+  TD.forEach(([k])=>g[k]=cl(v?.[k]));g.overall=Math.round(TD.reduce((a,[k])=>a+g[k],0)/TD.length*10);return g;
+}
+const tcCur=()=>{const s=ST[TC.key];return[s,s?.teach?.find(x=>x.id===TC.id)]};
+function tcRender(){
+  if($('#v-teach').hidden)return;
+  const [s,t]=tcCur();if(TC.mode!=='setup'&&!t)TC.mode='setup';
+  $('#tcSetup').hidden=TC.mode!=='setup';$('#tcRun').hidden=TC.mode!=='run';$('#tcReview').hidden=TC.mode!=='review';
+  if(TC.mode==='setup')tcSetupR();else if(TC.mode==='run')tcRunR(s,t);else tcReviewR(s,t);
+}
+function tcSetupR(){
+  $('#tcTitle').textContent='Teach it back';
+  const pool=topicPool().slice(0,16);
+  if(TC.pick&&!pool.some(t=>t.key===TC.pick)&&ST[TC.pick])pool.unshift({topic:ST[TC.pick].topic,key:TC.pick});
+  $('#tcTopics').innerHTML=pool.length?pool.map(t=>`<button type="button" class="chip" data-v="${esc(t.key)}" aria-pressed="${TC.pick===t.key&&!$('#tcCustom').value.trim()}">${esc(t.topic)}</button>`).join(''):'<span class="hint">No topics yet. Type one below.</span>';
+  $('#tcAud').innerHTML=AUD.map(([l,n])=>`<button type="button" class="chip" data-v="${l}" aria-pressed="${TC.level===l}">${esc(n)}</button>`).join('');
+  $('#tcAudHint').textContent=audOf(TC.level)[2]+' Up to '+TMAX[TC.level]+' questions back to you.';
+  const ok=!!(TC.pick||$('#tcCustom').value.trim());
+  $('#tcStart').disabled=tBusy||!sample||!ok;
+  $('#tcStartHint').textContent=!sample?'Open MockMentor inside Claude to teach. It uses your own Claude plan.':!ok?'Pick or type a topic.':'';
+  const all=Object.values(ST).flatMap(s=>(s.teach||[]).map(t=>({s,t}))).sort((a,b)=>(b.t.at||0)-(a.t.at||0)).slice(0,15);
+  $('#tcHistEmpty').hidden=all.length>0;
+  $('#tcHist').innerHTML=all.map(({s,t})=>`<li><div><b>${esc(s.topic)}</b><small>${esc(audOf(t.level)[1])} · ${esc(new Date(t.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${t.status==='active'?'In progress':t.grade?'Graded':'Not graded'}</small></div>
+    ${t.grade?`<span class="pts">${+t.grade.overall}</span>`:''}
+    <button class="btn sm${t.status==='active'?'':' alt'}" data-tact="${t.status==='active'?'cont':'view'}" data-k="${esc(s.key)}" data-id="${esc(t.id)}">${t.status==='active'?'Continue':'Review'}</button>
+    <button class="btn sm alt" data-tact="del" data-k="${esc(s.key)}" data-id="${esc(t.id)}">Delete</button></li>`).join('');
+}
+const tTurn=x=>`<div class="turn"><p class="who">${x.who==='you'?'You':'Listener'}</p><p class="ans">${esc(x.text)}</p></div>`;
+function tcRunR(s,t){
+  const key=t.id+':'+t.turns.length;
+  if(key!==tKey){tKey=key;let d='';try{d=localStorage.getItem('ips-tdraft-'+t.id)||''}catch(e){}$('#tcA').value=d;$('#tPartial').textContent='';if(t.turns.slice(-1)[0]?.who==='student')sayT(t)}
+  const asked=t.turns.filter(x=>x.who==='student').length-1;
+  $('#tcTitle').textContent='Teaching: '+s.topic;
+  $('#tcMeta').innerHTML=`<b>${esc(s.topic)}</b> <span>to ${esc(audOf(t.level)[1].toLowerCase())}</span> <span>Questions back: ${Math.max(0,asked)} of ${TMAX[t.level]}</span>`;
+  const last=[...t.turns].reverse().find(x=>x.who==='student');
+  $('#tcWho').textContent=t.level==='Hard'?'Interviewer':'Sam';
+  $('#tcQ').textContent=last?.text||'';
+  $('#tcRunSub').textContent=s.lesson?'Grading checks your explanation against the key points from your lesson.':'Tip: build a lesson on this topic first and grading also checks its key points.';
+  $('#tcLog').innerHTML=t.turns.map(tTurn).join('');$('#tcLog').scrollTop=1e6;
+  ['#tcSend','#tcDone','#tcLeave'].forEach(x=>$(x).disabled=tBusy);$('#tcA').readOnly=tBusy;
+  $('#tcDone').hidden=!t.turns.some(x=>x.who==='you');
+  $('#tcBusy').hidden=!tBusy;
+  $('#tcRunErr').hidden=!TC.err;$('#tcRunErr').textContent=TC.err||'';
+  vRender();
+}
+function tcReviewR(s,t){
+  const g=t.grade,li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
+  $('#tcTitle').textContent='Your explanation of '+s.topic;
+  const acts=`<div class="actions" style="margin-top:18px"><button class="btn brick" type="button" data-tagain="${esc(s.key)}">Teach it again</button>
+    <button class="btn alt" type="button" data-learn="${esc(s.topic)}">${s.lesson?'Reread the lesson':'Study a lesson on it'}</button>
+    <button class="btn alt" type="button" data-practise="${esc(s.topic)}">Practise in a mock interview</button>
+    <button class="btn alt" type="button" id="tcBack">All topics</button></div>`;
+  if(!g){
+    $('#tcGrade').innerHTML=tBusy?'<h2>Grading your explanation</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> Claude is checking accuracy, clarity, coverage and examples. About 20 seconds.</p>'
+      :`<h2>Not graded yet</h2>${TC.err?`<p class="err">${esc(TC.err)}</p>`:''}<div class="actions" style="margin-top:10px"><button class="btn brick" type="button" id="tcRegrade" ${sample?'':'disabled'}>Grade it</button></div>`+acts;
+  }else{
+    const band=g.overall>=80?'You could teach this in an interview.':g.overall>=65?'Clear, with a few gaps to close.':g.overall>=50?'The core is there. Close the gaps below and try again.':'Study the lesson, then explain it again.';
+    $('#tcGrade').innerHTML=`<div class="rep"><div><h2>Teaching score</h2><div class="score"><b>${+g.overall}</b><span>out of 100</span></div><p class="hint">${esc(band)}</p><div class="dims">${dimsHtml(g,TD)}</div></div>
+      <div>${g.summary?`<p>${esc(g.summary)}</p>`:''}${g.nailed.length?`<h3>What you nailed</h3><ul class="list">${li(g.nailed)}</ul>`:''}
+      ${g.missed.length?`<h3>What you missed</h3><ul class="list">${li(g.missed)}</ul>`:''}
+      ${g.wrong.length?`<h3>Corrections</h3><ul class="list wrongl">${li(g.wrong)}</ul>`:''}
+      ${g.better?`<details class="model"><summary>A stronger explanation</summary><p class="ans">${esc(g.better)}</p></details>`:''}</div></div>`+acts;
+  }
+  $('#tcTrans').innerHTML=`<h2>The conversation</h2><p class="sub">${esc(audOf(t.level)[1])} · ${esc(new Date(t.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</p><div class="log">${t.turns.map(tTurn).join('')}</div>`;
+}
+function sayT(t){
+  const x=[...t.turns].reverse().find(y=>y.who==='student');if(!x)return;
+  if(tts&&voiceOn){ttsWho='t';tts.speak([{text:x.text.slice(0,1900),voice:SAM_VOICE,language:'en'}]).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}})}
+  else{const ms=Math.min(9000,x.text.split(/\s+/).length*330);ttsWho='t';fakeTalk=Date.now()+ms;setTimeout(avSet,ms+50)}
+  avSet();
+}
+function tcStart(){
+  if(tBusy||!sample)return;
+  const custom=$('#tcCustom').value.trim();
+  const item=custom?{topic:custom,src:'Your topic'}:(topicPool().find(t=>t.key===TC.pick)||(ST[TC.pick]?{topic:ST[TC.pick].topic}:null));
+  if(!item){toast('Pick or type a topic');return}
+  const s=stGet(item);
+  const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),level:TC.level,status:'active',turns:[{who:'student',text:OPEN[TC.level](s.topic),at:Date.now()}],grade:null};
+  s.teach=[...(s.teach||[]).filter(x=>x.status!=='active'),t].slice(-8);
+  persistSt(s);TC={...TC,mode:'run',key:s.key,id:t.id,pick:s.key,err:''};$('#tcCustom').value='';tcRender();window.scrollTo(0,0);$('#tcA').focus();
+}
+async function tcSend(){
+  const [s,t]=tcCur();if(tBusy||!t||t.status!=='active')return;
+  if(dict&&dict.active()){try{await dict.stop()}catch(e){}}
+  hush();
+  const a=$('#tcA').value.trim();if(!a){toast('Explain it first, by voice or typing');return}
+  t.turns.push({who:'you',text:a,at:Date.now()});try{localStorage.removeItem('ips-tdraft-'+t.id)}catch(e){}
+  TC.err='';persistSt(s);
+  const asked=t.turns.filter(x=>x.who==='student').length-1;
+  if(asked>=TMAX[t.level]||!sample)return tcGrade();
+  tBusy=true;$('#tcBusyText').textContent=(t.level==='Hard'?'The interviewer':'Sam')+' is thinking about what you said…';tcRender();
+  let fin=false;
+  try{const v=await sample.json(studentPrompt(s,t,TMAX[t.level]-asked),{modelTier:'default'});
+    const say=String(v?.say||'').trim();
+    if(say)t.turns.push({who:'student',text:say,at:Date.now()});
+    fin=!!v?.done||!say;persistSt(s)}
+  catch(e){TC.err=aiErr(e)+' Send again, or grade what you have.'}
+  tBusy=false;
+  if(fin)return tcGrade();
+  tcRender();if(TC.mode==='run')$('#tcA').focus();
+}
+async function tcGrade(){
+  const [s,t]=tcCur();if(!t||tBusy)return;
+  if(!t.turns.some(x=>x.who==='you')){toast('Explain something first');return}
+  leaveRun();
+  if(t.status==='active'){t.status='done';t.endedAt=Date.now();persistSt(s)}
+  TC.mode='review';TC.err='';tBusy=true;tcRender();window.scrollTo(0,0);
+  try{const v=await sample.json(gradePrompt(s,t),{modelTier:'default'});t.grade=mkGrade(v);persistSt(s);toast('Your grade is ready')}
+  catch(e){TC.err=aiErr(e)}
+  tBusy=false;tcRender();
+}
+function tcBoot(){
+  $('#tcTopics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;TC.pick=b.dataset.v;$('#tcCustom').value='';tcRender()};
+  $('#tcAud').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;TC.level=b.dataset.v;tcRender()};
+  $('#tcCustom').addEventListener('input',()=>tcSetupR());
+  $('#tcStart').onclick=tcStart;
+  $('#tcSend').onclick=tcSend;
+  $('#tcDone').onclick=tcGrade;
+  $('#tcLeave').onclick=()=>{leaveRun();TC.mode='setup';tcRender();toast('Saved. Continue it from Past explanations.')};
+  $('#tcA').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();tcSend()}});
+  $('#tcA').addEventListener('input',()=>{lastType=Date.now();avSet();try{localStorage.setItem('ips-tdraft-'+TC.id,$('#tcA').value)}catch(e){}});
+  $('#tcHist').onclick=e=>{const b=e.target.closest('[data-tact]');if(!b)return;const s=ST[b.dataset.k];if(!s)return;
+    if(b.dataset.tact==='del')return twoTap(b,'Delete',()=>{s.teach=(s.teach||[]).filter(x=>x.id!==b.dataset.id);persistSt(s);tcRender();toast('Deleted')});
+    TC={...TC,mode:b.dataset.tact==='cont'?'run':'review',key:s.key,id:b.dataset.id,err:''};tKey='';tcRender();window.scrollTo(0,0)};
+  $('#tcReview').addEventListener('click',e=>{
+    if(e.target.closest('#tcBack')){TC.mode='setup';tcRender();window.scrollTo(0,0);return}
+    if(e.target.closest('#tcRegrade')){tcGrade();return}
+    const a=e.target.closest('[data-tagain]');if(a){const s=ST[a.dataset.tagain];TC={...TC,mode:'setup',pick:a.dataset.tagain,level:s?.teach?.find(x=>x.id===TC.id)?.level||TC.level};tcStart()}});
+}
+
+/* voices and avatars: interviewer (v) in Mock interview, listener (t) in Teach, lesson reader (ln) in Learn */
+let tts=null,dict=null,voiceOn=true,ttsState='idle',dictState='idle',fakeTalk=0,lastType=0,ttsWho='v';
 try{voiceOn=localStorage.getItem('ips-voice')!=='off'}catch(e){}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const vCtx=()=>location.hash.slice(1)==='teach'?'t':'v';
 function avSet(){
-  const av=$('#av');if(!av)return;
   const talking=ttsState==='starting'||ttsState==='speaking'||Date.now()<fakeTalk;
   const listening=dictState==='listening'||dictState==='starting'||(lastType&&Date.now()-lastType<1600);
-  const st=busy?'thinking':talking?'speaking':listening?'listening':'';
-  av.setAttribute('class','av'+(st?' '+st:''));
-  $('#avCap').textContent=busy?'Thinking…':talking?'Asking…':dictState==='listening'?'Listening…':listening?'Listening':'';
+  [['#av','#avCap',busy,'v','Asking…'],['#tav','#tavCap',tBusy,'t','Talking…']].forEach(([a,c,b,w,say])=>{
+    const av=$(a);if(!av)return;const tk=talking&&ttsWho===w,ls=listening&&vCtx()===w;
+    const st=b?'thinking':tk?'speaking':ls?'listening':'';
+    av.setAttribute('class','av'+(st?' '+st:''));
+    $(c).textContent=b?'Thinking…':tk?say:ls&&dictState==='listening'?'Listening…':ls?'Listening':''});
 }
 function hush(){fakeTalk=0;if(tts&&tts.active())tts.stop().catch(()=>{});avSet()}
 function leaveRun(){hush();if(dict&&dict.active())dict.stop().catch(()=>{})}
 function sayQ(x){
   const p=x.pending;if(!p)return;
   const lines=[];if(x.opener&&!x.turns.length)lines.push({text:x.opener.slice(0,1900)});lines.push({text:p.q.slice(0,1900)});
-  const words=lines.reduce((a,l)=>a+l.text.split(/\s+/).length,0);
+  const words=lines.reduce((a,l)=>a+l.text.split(/\s+/).length,0);ttsWho='v';
   if(tts&&voiceOn){tts.speak(lines,{language:'en'}).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}})}
   else{fakeTalk=Date.now()+Math.min(9000,words*330);setTimeout(avSet,Math.min(9000,words*330)+50)}
   avSet();
 }
 function vRender(){
-  const v=$('#vVoice');v.hidden=!tts;
-  v.innerHTML=SPK+(voiceOn?'Voice on':'Voice off');v.classList.toggle('on',voiceOn);v.setAttribute('aria-pressed',voiceOn);
-  $('#vReplay').hidden=!tts||!voiceOn;
-  $('#vStop').hidden=!(tts&&(ttsState==='speaking'||ttsState==='starting'));
-  const m=$('#vMic');m.hidden=!dict;
-  const live=dictState!=='idle';m.innerHTML=MIC+(live?'Stop and keep text':'Speak your answer');m.classList.toggle('live',live);
-  m.disabled=busy;
-  $('#vHint').textContent=!dict?'Voice answers work in Chrome, Edge and the Claude desktop app. Type here otherwise.':'';
-  avSet();
+  ['v','t'].forEach(p=>{
+    const v=$('#'+p+'Voice');v.hidden=!tts;
+    v.innerHTML=SPK+(voiceOn?'Voice on':'Voice off');v.classList.toggle('on',voiceOn);v.setAttribute('aria-pressed',voiceOn);
+    $('#'+p+'Replay').hidden=!tts||!voiceOn;
+    $('#'+p+'Stop').hidden=!(tts&&ttsWho===p&&(ttsState==='speaking'||ttsState==='starting'));
+    const m=$('#'+p+'Mic');m.hidden=!dict;
+    const live=dictState!=='idle'&&vCtx()===p;m.innerHTML=MIC+(live?'Stop and keep text':p==='t'?'Speak your explanation':'Speak your answer');m.classList.toggle('live',live);
+    m.disabled=p==='t'?tBusy:busy;
+    $('#'+p+'Hint').textContent=!dict?'Voice answers work in Chrome, Edge and the Claude desktop app. Type here otherwise.':'';
+  });
+  lnListenRender();avSet();
 }
 function vBoot(){
-  $('#vVoice').onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('ips-voice',voiceOn?'on':'off')}catch(e){}if(!voiceOn)hush();else{const x=SS[cur];if(x)sayQ(x)}vRender()};
-  $('#vReplay').onclick=()=>{const x=SS[cur];if(x)sayQ(x)};
-  $('#vStop').onclick=()=>hush();
-  $('#vMic').onclick=()=>{
-    if(!dict)return;
-    if(dict.active()){dict.stop().catch(()=>{});return}
-    dict.start().catch(e=>{
-      if(e?.code==='not_granted'){toast('Microphone not allowed. You can still type.');dict=null;vRender()}
-      else if(e?.code==='unavailable'){dict=null;vRender()}
-      else if(e?.code==='rate_limited')toast('The microphone is busy. Try again in a moment.');
-      else if(e?.code!=='stopped'&&e?.code!=='dismissed')toast('Could not start listening. Try again or type.')});
-    hush();
-  };
+  const replay=p=>{if(p==='t'){const t=tcCur()[1];if(t)sayT(t)}else{const x=SS[cur];if(x)sayQ(x)}};
+  ['v','t'].forEach(p=>{
+    $('#'+p+'Voice').onclick=()=>{voiceOn=!voiceOn;try{localStorage.setItem('ips-voice',voiceOn?'on':'off')}catch(e){}if(!voiceOn)hush();else replay(p);vRender()};
+    $('#'+p+'Replay').onclick=()=>replay(p);
+    $('#'+p+'Stop').onclick=()=>hush();
+    $('#'+p+'Mic').onclick=()=>{
+      if(!dict)return;
+      if(dict.active()){dict.stop().catch(()=>{});return}
+      dict.start().catch(e=>{
+        if(e?.code==='not_granted'){toast('Microphone not allowed. You can still type.');dict=null;vRender()}
+        else if(e?.code==='unavailable'){dict=null;vRender()}
+        else if(e?.code==='rate_limited')toast('The microphone is busy. Try again in a moment.');
+        else if(e?.code!=='stopped'&&e?.code!=='dismissed')toast('Could not start listening. Try again or type.')});
+      hush();
+    };
+  });
   (async()=>{
     let c=window.claude;for(let i=0;i<25&&!c?.use;i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
     if(!c?.use)return;
@@ -1041,30 +1507,26 @@ function vBoot(){
     tts=t;dict=d;
     if(tts)tts.onState(({state})=>{ttsState=state;vRender()});
     if(dict){
-      dict.onState(({state,reason})=>{dictState=state;if(state==='idle'){$('#vPartial').textContent='';if(reason==='not_granted'||reason==='unavailable'){dict=null}}vRender()});
-      dict.onPartial(({text})=>{$('#vPartial').textContent=text});
-      dict.onFinal(({text})=>{const a=$('#ivA');let t=text;if(!a.value.trim())t=t.replace(/^\s+/,'');a.value+=t;
-        try{localStorage.setItem('ips-draft-'+qKey,a.value)}catch(e){}});
+      dict.onState(({state,reason})=>{dictState=state;if(state==='idle'){$('#vPartial').textContent='';$('#tPartial').textContent='';if(reason==='not_granted'||reason==='unavailable'){dict=null}}vRender()});
+      dict.onPartial(({text})=>{$('#'+vCtx()+'Partial').textContent=text});
+      dict.onFinal(({text})=>{const tc=vCtx()==='t',a=$(tc?'#tcA':'#ivA');let t=text;if(!a.value.trim())t=t.replace(/^\s+/,'');a.value+=t;
+        try{localStorage.setItem(tc?'ips-tdraft-'+TC.id:'ips-draft-'+qKey,a.value)}catch(e){}});
     }
     vRender();
   })();
 }
 
 /* routes */
-const SOON={
- learn:{t:'Learn',lead:'Short lessons on the topics where your answers were weakest.',when:'Arriving with Teach mode.',steps:['Lessons are picked from your gaps and low scores.','Each lesson explains the idea with an example from your target role.','Finish with a quick check question.','Lessons you finish update your readiness.']},
- teach:{t:'Teach',lead:'Explain a concept in your own words. Claude plays a curious student, asks questions, then grades how well you taught it.',when:'Arriving with Learn mode.',steps:['Pick a topic, or take one from your gaps.','Explain it as if to a junior colleague.','The student asks follow-up questions where your explanation was unclear.','Get a grade on accuracy, clarity and examples, with what to fix.']}
-};
+const VIEWS=['profile','interview','feedback','learn','teach'];
 function route(){
-  let r=location.hash.slice(1);if(!['profile','interview','feedback',...Object.keys(SOON)].includes(r))r='profile';
+  let r=location.hash.slice(1);if(!VIEWS.includes(r))r='profile';
   document.querySelectorAll('nav.rail a').forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#v-profile').hidden=r!=='profile';$('#v-interview').hidden=r!=='interview';$('#v-feedback').hidden=r!=='feedback';$('#v-soon').hidden=!SOON[r];
-  if(r==='interview')ivRender();else leaveRun();
+  VIEWS.forEach(v=>$('#v-'+v).hidden=v!==r);
+  if(route.last&&route.last!==r)leaveRun();route.last=r;
+  if(r==='interview')ivRender();
   if(r==='feedback')fbRender();
-  if(SOON[r]){const s=SOON[r];$('#soonTitle').textContent=s.t;$('#soonLead').textContent=s.lead;$('#soonWhen').textContent=s.when;
-    $('#soonSteps').innerHTML=s.steps.map((x,i)=>`<li><span>${i+1}</span><div>${esc(x)}</div></li>`).join('');
-    kv($('#soonProfile'));
-    $('#soonLevels').innerHTML=s.levels?`<div class="levels">${[['Basic','Core concepts and your own projects'],['Intermediate','Trade-offs, scenarios and why'],['Hard','Deep follow-ups and edge cases']].map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join('')}</div>`:'';}
+  if(r==='learn')lnRender();
+  if(r==='teach'){tKey='';tcRender()}
   window.scrollTo(0,0);
 }
 
@@ -1074,7 +1536,11 @@ function start(hot){
   try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)P={...blank,...s};
     const d=JSON.parse(localStorage.getItem(LS+'-draft')||'null');if(d){P={...blank,...d};dirty=true}}catch(e){}
   if(hot&&hot.P){P={...blank,...hot.P};dirty=!!hot.dirty}
+  stLoad();
+  if(hot&&hot.ln)LN={...LN,...hot.ln};
+  if(hot&&hot.tc){TC={...TC,...hot.tc};if(hot.tc.draft)setTimeout(()=>{if(TC.mode==='run'&&!$('#tcA').value)$('#tcA').value=hot.tc.draft},0)}
   ivBoot(hot);
+  lnBoot();tcBoot();
   fill();
   F.forEach(k=>$('#f-'+k).addEventListener('input',markDirty));
   $('#f-years').addEventListener('change',markDirty);
@@ -1085,7 +1551,7 @@ function start(hot){
   $('#aiBtn').onclick=brief;
   if(P.brief)$('#aiBtn').textContent='Refresh my readiness brief';
   addEventListener('hashchange',route);route();
-  window.claude?.hot?.snapshot?.(()=>({P,dirty,iv:{IV,cur,ivMode,draft:$('#ivA').value}}));
+  window.claude?.hot?.snapshot?.(()=>({P,dirty,iv:{IV,cur,ivMode,draft:$('#ivA').value},ln:{...LN,err:''},tc:{mode:TC.mode,key:TC.key,id:TC.id,pick:TC.pick,level:TC.level,draft:$('#tcA').value}}));
   connect();install();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
