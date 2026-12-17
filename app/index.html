@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MockMentor</title>
-<meta name="claude:search" content="MockMentor is an interview practice app where a candidate saves their resume, target role and a job description, then practises mock interviews at basic, intermediate and hard levels. It shows a skill match between the resume and the job description, asks Claude for a readiness summary, and runs a voiced mock interview with an animated interviewer avatar, one question at a time with follow-up questions, short feedback on each answer and a saved history of past sessions. Stone and brick colour scheme with a left navigation rail, like a study planner or mock interview coach.">
+<meta name="claude:search" content="MockMentor is an interview practice app. A candidate saves a resume, target role and job description, sees a skill match, then runs voiced mock interviews at basic, intermediate and hard levels with an animated interviewer that asks follow-ups. Each finished session is scored on clarity, depth, accuracy and structure with a stronger sample answer per question, and a progress dashboard charts scores over time and lists recurring weak topics. Stone and brick colours with a left navigation rail, like a study planner or interview coach.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -141,7 +141,43 @@ claude-header{display:flex;align-items:center;gap:8px}
 .btn.on{background:var(--okbg);color:var(--ok);border-color:transparent}
 .mic.live{background:var(--brick);border-color:var(--brick);color:#fff}
 .partial{font-style:italic;color:var(--mute);min-height:1.5em;margin-top:6px}
-@media(max-width:900px){.grid,.soon,.iv{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+.score{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
+.score b{font-size:60px;line-height:1;font-weight:700;color:var(--brick)}
+.score span{color:var(--mute)}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px;align-items:start}
+.rep h3{margin:14px 0 4px}.rep h3:first-child{margin-top:0}
+.dims{display:grid;gap:10px;margin-top:14px}
+.dim{display:grid;grid-template-columns:84px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.dim .bar{height:10px}
+.dim b{text-align:right;font-variant-numeric:tabular-nums}
+.sc{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.sc span{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.sc span.hi{background:var(--okbg);color:var(--ok);border-color:transparent}
+.sc span.lo{background:var(--brickbg);color:var(--brick);border-color:transparent}
+.qv{font-size:15px}
+details.model{margin-top:8px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.model summary{cursor:pointer;font-weight:600;min-height:28px}
+details.model .ans{margin-top:8px;font-size:15px}
+.chart{position:relative;margin-top:10px}
+svg.trend{width:100%;height:230px;display:block;touch-action:pan-y}
+.trend .gl{stroke:var(--line);stroke-width:1}
+.trend .ax{fill:var(--mute);font-size:12px}
+.trend .ln{fill:none;stroke:var(--brick);stroke-width:2;stroke-linejoin:round}
+.trend .pt{fill:var(--brick);stroke:var(--panel);stroke-width:2}
+.trend .pt.on{stroke:var(--ink)}
+.trend .lb{fill:var(--ink);font-size:13px;font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%)}
+table.mx{width:100%;border-collapse:collapse;font-size:15px}
+.mx th,.mx td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+.mx th{font-size:13px;color:var(--mute);font-weight:600}
+.mx td small{color:var(--mute)}
+.weak{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.weak li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 14px;background:var(--bg);border-radius:10px}
+.weak li div{flex:1 1 200px}
+.weak li small{display:block;color:var(--mute);font-size:13px}
+.pts{font-size:22px;font-weight:700;color:var(--brick);font-variant-numeric:tabular-nums}
+@media(max-width:900px){.grid,.soon,.iv,.rep{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.stage{grid-template-columns:84px minmax(0,1fr);gap:12px}.av{width:84px;height:84px}}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
@@ -160,7 +196,7 @@ claude-header{display:flex;align-items:center;gap:8px}
   <div class="brand">MockMentor<small>Practise, get feedback, teach it back</small></div>
   <a href="#profile" data-r="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My profile</a>
   <a href="#interview" data-r="interview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Mock interview</a>
-  <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Feedback<span class="tag">Next</span></a>
+  <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Feedback</a>
   <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg>Learn<span class="tag">Soon</span></a>
   <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Teach<span class="tag">Soon</span></a>
   <div class="foot"><span class="status"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></span>
@@ -352,7 +388,7 @@ claude-header{display:flex;align-items:center;gap:8px}
     </div>
     <aside class="panel">
       <h2>This session so far</h2>
-      <p class="sub">Your answers and quick notes. Full scores come with Feedback.</p>
+      <p class="sub">Your answers and quick notes. Scores and stronger answers arrive when you finish.</p>
       <div class="log" id="ivLog"></div>
     </aside>
   </div>
@@ -367,9 +403,58 @@ claude-header{display:flex;align-items:center;gap:8px}
         <button class="btn" type="button" id="rvCont" hidden>Continue this session</button>
         <button class="btn alt" type="button" id="rvBack">All sessions</button>
       </div>
-      <p class="hint" style="margin-top:12px">Scores, model answers and progress over time arrive with the Feedback section.</p>
     </div>
+    <div class="panel" id="rvReport"></div>
     <div class="panel" id="rvBody"></div>
+  </div>
+</section>
+
+<section id="v-feedback" hidden>
+  <div class="head">
+    <div>
+      <h1 id="fbTitle">Your progress</h1>
+      <p id="fbLead">Every finished mock interview is scored on clarity, depth, accuracy and structure. This page tracks those scores over time and the topics that keep tripping you up.</p>
+    </div>
+  </div>
+  <div class="panel" id="fbPend" hidden></div>
+  <div class="panel" id="fbEmpty" hidden>
+    <h2>No scores yet</h2>
+    <p class="sub">Finish a mock interview and it is scored automatically. Your trend, weakest criteria and recurring weak topics will build up here.</p>
+    <a class="btn brick" href="#interview">Start a mock interview</a>
+  </div>
+  <div id="fbMain" hidden>
+    <div class="panel">
+      <div class="chips" id="fbType" aria-label="Filter by interview type"></div>
+      <div class="stats" id="fbStats" style="margin-top:16px"></div>
+      <div class="chart"><svg class="trend" id="fbChart" role="img" aria-label="Session score over time"></svg><div class="tip" id="fbTip" hidden></div></div>
+      <p class="hint" id="fbChartNote"></p>
+    </div>
+    <div class="grid" style="margin-top:20px">
+      <div class="panel">
+        <h2>Recurring weak topics</h2>
+        <p class="sub">Topics where your answers fell short, most frequent first. Learn mode builds lessons from this list.</p>
+        <div id="fbWeakEmpty" class="empty" hidden>No weak topics flagged yet. Nice.</div>
+        <ul class="weak" id="fbWeak"></ul>
+      </div>
+      <div>
+        <div class="panel">
+          <h2>Score by criterion</h2>
+          <p class="sub">Average across your scored answers, out of 10.</p>
+          <div class="dims" id="fbDims"></div>
+          <p class="hint" id="fbDimNote" style="margin-top:12px"></p>
+        </div>
+        <div class="panel">
+          <h2>By type and level</h2>
+          <p class="sub">Average session score, with the number of sessions.</p>
+          <div class="scroll"><table class="mx" id="fbMx"></table></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h2>Session reports</h2>
+      <p class="sub">Open one to see per-answer scores and a stronger answer for each question.</p>
+      <ul class="hist" id="fbList"></ul>
+    </div>
   </div>
 </section>
 
@@ -451,6 +536,7 @@ function render(){
   $('#savedAt').textContent=dirty?'Unsaved changes':(P.updatedAt?'Saved '+new Date(P.updatedAt).toLocaleString():'');
   renderBrief();
   ivRender();
+  fbRender();
 }
 function renderBrief(){
   const b=P.brief,o=$('#aiOut');
@@ -506,7 +592,7 @@ async function connect(){
     if(!c?.use){setSync('warn','Saved on this device only');return}
     const [d,u,s]=await Promise.all([c.use('db'),c.use('user'),c.use('sample')]);
     sample=s;render();
-    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');initSessions(docRef);
+    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');progRef=db.doc('data/users/'+id+'/progress');initSessions(docRef);
       docRef.onSnapshot(snap=>{clearTimeout(timer);setSync('ok','Saved to your account');
         if(snap.exists&&!dirty){const v=snap.data();if((v.updatedAt||0)>=(P.updatedAt||0)){P={...blank,...v};fill()}}
         else if(!snap.exists&&!snap.metadata?.fromCache&&P.updatedAt&&!dirty){docRef.set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
@@ -570,7 +656,7 @@ function initSessions(ref){
       if(d.id===cur&&ivMode==='run')return;
       const mine=SS[d.id];if(!mine||(v.updatedAt||0)>(mine.updatedAt||0))SS[d.id]=JSON.parse(JSON.stringify(v))});
     if(!snap.metadata.fromCache&&snap.size<60)sorted().forEach(x=>{if(!seen.has(x.id))persist(x)});
-    lsSave();if(ivMode!=='run')ivRender();
+    lsSave();if(!snap.metadata.fromCache)syncWeak();else WEAK=weakAgg();if(ivMode!=='run')ivRender();fbRender();
   },()=>{});
 }
 
@@ -638,9 +724,173 @@ function renderReview(){
   $('#rvSub').textContent=`${x.role||'Role not set'}${x.company?' at '+x.company:''} · ${new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}${x.focus?' · Focus: '+x.focus:''}`;
   $('#rvStats').innerHTML=[[ans+' of '+x.n,'questions answered'],[fol,'follow-ups asked'],[main.length-ans,'skipped'],[fmt(secs),'time answering']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
   $('#rvCont').hidden=x.status!=='active';
-  $('#rvBody').innerHTML='<h2>Transcript</h2>'+x.plan.map((q,i)=>{const ts=x.turns.filter(t=>t.qi===i);
+  $('#rvReport').innerHTML=repHtml(x);
+  $('#rvBody').innerHTML=`<h2>${x.report?'Answers, scores and stronger answers':'Transcript'}</h2>`+x.plan.map((q,i)=>{const ts=x.turns.filter(t=>t.qi===i);
+    const it=x.report?.items?.find(o=>o.qi===i);
     return `<div class="group"><h3>${i+1}. ${esc(q.topic||'Question')}</h3>${q.why?`<p class="why">Tests: ${esc(q.why)}</p>`:''}
-      ${ts.length?ts.map(turnHtml).join(''):`<div class="turn"><p>${esc(q.q)}</p><p class="ans skip">Not reached</p></div>`}</div>`}).join('');
+      ${ts.length?ts.map(turnHtml).join(''):`<div class="turn"><p>${esc(q.q)}</p><p class="ans skip">Not reached</p></div>`}${it?itemHtml(it):''}</div>`}).join('');
+}
+
+/* scoring */
+const DIMS=[['clarity','Clarity'],['depth','Depth'],['accuracy','Accuracy'],['structure','Structure']];
+const STRUCT={'Technical':'a direct answer first, then the explanation, then an example from their own work','Behavioral':'STAR: situation, task, the candidate\'s own actions, and a concrete or measurable result','System design':'requirements and scope first, then a high-level design, then a deep dive, then trade-offs and scaling','Coding':'clarify the problem, state the approach, then code, then complexity and edge cases','HR and culture fit':'a direct answer first, then one or two concrete reasons or examples, then a close tied to this role'};
+const scoring={},scoreErr={};
+let WEAK=[],progRef=null,FB={type:'All'},fbS=[];
+const scoreOf=o=>o.skipped?0:Math.round((o.clarity+o.depth+o.accuracy+o.structure)/4*10)/10;
+const tone=v=>v>=8?'hi':v<=4?'lo':'';
+const band=v=>v>=80?'Strong. You would likely pass this round.':v>=65?'Solid, with a few clear gaps.':v>=50?'Getting there. Work on the improvements below.':'Needs more practice on this type and level.';
+const sdate=t=>new Date(t).toLocaleDateString([], {month:'short',day:'numeric'});
+function groupsOf(x){return x.plan.map((q,i)=>({q,i,ts:x.turns.filter(t=>t.qi===i)})).filter(g=>g.ts.length)}
+function dimsHtml(d){return DIMS.map(([k,l])=>{const v=Math.max(0,Math.min(10,+d[k]||0));return `<div class="dim"><span>${l}</span><div class="bar"><i style="width:${v*10}%"></i></div><b>${v}</b></div>`}).join('')}
+function itemHtml(o){const s=scoreOf(o);
+  return `<div class="qv"><div class="sc"><span class="${o.skipped?'lo':tone(s)}"><b>${o.skipped?'Skipped':s+' / 10'}</b></span>${o.skipped?'':DIMS.map(([k,l])=>`<span class="${tone(o[k])}">${l} ${+o[k]}</span>`).join('')}</div>
+  ${o.verdict?`<p>${esc(o.verdict)}</p>`:''}${o.model?`<details class="model"><summary>Stronger answer</summary><p class="ans">${esc(o.model)}</p></details>`:''}</div>`}
+function repHtml(x){
+  const r=x.report,li=a=>a.map(s=>`<li>${esc(s)}</li>`).join('');
+  if(!r){
+    if(scoring[x.id])return '<h2>Scoring your answers</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> Claude is scoring each answer and writing stronger versions. This takes about half a minute.</p>';
+    if(x.status==='active')return '<h2>Scores</h2><p class="sub">Finish this session to get scores, a report and a stronger answer for each question.</p>';
+    if(!groupsOf(x).some(g=>g.ts.some(t=>!t.skipped)))return '<h2>Scores</h2><p class="sub">No answers to score in this session.</p>';
+    return `<h2>Scores</h2><p class="sub">This session has not been scored yet.</p>${scoreErr[x.id]?`<p class="err">${esc(scoreErr[x.id])}</p>`:''}
+      <div class="actions" style="margin-top:10px"><button class="btn brick" type="button" data-score="${esc(x.id)}" ${sample?'':'disabled'}>Score this session</button>${sample?'':'<span class="hint">Open MockMentor inside Claude to score sessions.</span>'}</div>`}
+  return `<div class="rep"><div><h2>Session score</h2><div class="score"><b>${+r.overall}</b><span>out of 100</span></div><p class="hint">${esc(band(r.overall))}</p><div class="dims">${dimsHtml(r.dims)}</div></div>
+    <div>${r.summary?`<p>${esc(r.summary)}</p>`:''}${r.strengths.length?`<h3>What worked</h3><ul class="list">${li(r.strengths)}</ul>`:''}
+    ${r.improve.length?`<h3>Top improvements</h3><ol class="list">${li(r.improve)}</ol>`:''}
+    ${r.weak.length?`<h3>Topics to study</h3><div class="chips">${r.weak.map(w=>`<span class="pill miss" title="${esc(w.why)}">${esc(w.topic)}</span>`).join('')}</div>`:''}</div></div>`;
+}
+function repPrompt(x,gs){
+  const known=WEAK.map(w=>w.topic).slice(0,25),soft=x.type==='Behavioral'||x.type==='HR and culture fit';
+  const body=gs.map((g,k)=>`### Question ${k+1} (topic: ${g.q.topic||'general'}; tests: ${g.q.why||'general fit'})\n`+g.ts.map(t=>`${t.kind==='follow'?'Follow-up':'Question'}: ${t.q}\nCandidate: ${t.skipped?'(skipped)':String(t.a).slice(0,3000)}`).join('\n\n')).join('\n\n');
+  return `You are an expert interview coach. Score this ${x.type} mock interview for a ${x.role} role${x.company?' at '+x.company:''} at ${x.level} level (${LG[x.level]}). Candidate experience: ${P.years||'not given'}.
+
+Score every question from 1 to 10 on four criteria, judging the main answer and its follow-up answers together, calibrated for ${x.level} level:
+- clarity: easy to follow, concise, precise wording, no rambling
+- depth: specific details, reasoning, trade-offs and evidence rather than surface statements
+- accuracy: ${soft?'relevant to what was asked, credible and consistent':'technically correct and relevant to what was asked'}
+- structure: ${STRUCT[x.type]}
+Be honest and consistent: 5 is an average answer at this level, 8 or more is a clear hire signal, 3 or less is weak or wrong. A skipped question gets 0 on every criterion.
+
+For every question also write "verdict": one sentence to the candidate ("you") naming the biggest strength or gap, and "model": a stronger answer in first person, the way the candidate would say it out loud, using their real background from the resume where it fits. Never invent employers, titles or results they could not stand behind; use a clear placeholder such as "about X%" instead. ${x.type==='Coding'?'Explain the approach, give short code, then complexity and edge cases, under 200 words.':'90 to 160 words.'}${x.type==='Behavioral'?' Use STAR.':''}
+
+For the whole session: "summary" 2 or 3 sentences to the candidate; "strengths" 2 or 3 specific points; "improve" the 3 most useful improvements, each one sentence starting with a verb; "weak" 0 to 4 skills or topics where the answers showed real gaps (questions scored under 6), each a short canonical name of 1 to 3 words such as "Kafka", "Caching", "STAR stories" or "Conflict handling".${known.length?' If a gap is the same skill as one of these existing names, reuse the name exactly: '+known.join(', ')+'.':''}
+
+Return ONLY JSON, with one item per question in order:
+{"items":[{"n":1,"clarity":0,"depth":0,"accuracy":0,"structure":0,"verdict":"...","model":"..."}],"summary":"...","strengths":["..."],"improve":["..."],"weak":[{"topic":"...","why":"under 12 words"}]}
+
+Candidate resume, for context:
+${(P.resume||'Not given.').slice(0,4000)}
+
+TRANSCRIPT:
+${body}`;
+}
+function mkReport(x,gs,v){
+  const cl=n=>Math.max(0,Math.min(10,Math.round(+n||0))),arr=a=>[].concat(a||[]).map(String).filter(Boolean).slice(0,4);
+  const its=[].concat(v.items||[]);
+  const items=gs.map((g,k)=>{const r=its.find(o=>+o?.n===k+1)||its[k]||{},skipped=g.ts.every(t=>t.skipped);
+    const o={qi:g.i,skipped,verdict:String(r.verdict||''),model:String(r.model||'')};DIMS.forEach(([d])=>o[d]=skipped?0:cl(r[d]));return o});
+  const ans=items.filter(o=>!o.skipped),dims={};
+  DIMS.forEach(([d])=>dims[d]=ans.length?Math.round(ans.reduce((a,o)=>a+o[d],0)/ans.length*10)/10:0);
+  return{v:1,at:Date.now(),overall:Math.round(items.reduce((a,o)=>a+scoreOf(o),0)/items.length*10),dims,answered:ans.length,
+    summary:String(v.summary||''),strengths:arr(v.strengths),improve:arr(v.improve),
+    weak:[].concat(v.weak||[]).filter(w=>w&&w.topic).slice(0,4).map(w=>({topic:String(w.topic).trim().slice(0,40),why:String(w.why||'').slice(0,120)})),items};
+}
+function redraw(){ivRender();fbRender()}
+async function scoreSession(id){
+  const x=SS[id];if(!x||!sample||scoring[id]||x.status==='active')return;
+  const gs=groupsOf(x);if(!gs.some(g=>g.ts.some(t=>!t.skipped)))return;
+  scoring[id]=true;delete scoreErr[id];redraw();
+  try{const v=await sample.json(repPrompt(x,gs),{modelTier:'default'});
+    if(![].concat(v?.items||[]).length)throw new Error('no items');
+    x.report=mkReport(x,gs,v);persist(x);syncWeak();toast('Your scores are ready')}
+  catch(e){scoreErr[id]=aiErr(e)}
+  delete scoring[id];redraw();
+}
+
+/* weak topics, saved for Learn mode */
+function weakAgg(){
+  const m={};
+  sorted().forEach(x=>(x.report?.weak||[]).forEach(w=>{const k=w.topic.toLowerCase();
+    const e=m[k]||(m[k]={topic:w.topic,count:0,lastAt:0,why:'',type:x.type,level:x.level,sessions:[]});
+    e.count++;e.sessions.push(x.id);if((x.startedAt||0)>e.lastAt){e.lastAt=x.startedAt||0;e.why=w.why;e.type=x.type;e.level=x.level}}));
+  return Object.values(m).sort((a,b)=>b.count-a.count||b.lastAt-a.lastAt).slice(0,30);
+}
+function syncWeak(){
+  WEAK=weakAgg();const sig=JSON.stringify(WEAK);if(sig===syncWeak.last)return;syncWeak.last=sig;
+  const body={weak:WEAK,updatedAt:Date.now()};
+  try{localStorage.setItem('ips-weak-v1',JSON.stringify(body))}catch(e){}
+  progRef?.set(JSON.parse(JSON.stringify(body))).catch(()=>{});
+}
+
+/* progress dashboard */
+function fbRender(){
+  if($('#v-feedback').hidden)return;
+  const done=sorted().filter(x=>x.status!=='active');
+  const scored=done.filter(x=>x.report).reverse();
+  const pend=done.filter(x=>!x.report&&groupsOf(x).some(g=>g.ts.some(t=>!t.skipped)));
+  $('#fbPend').hidden=!pend.length;
+  $('#fbPend').innerHTML=`<h2>${pend.length} finished session${pend.length>1?'s':''} not scored yet</h2><p class="sub">Score ${pend.length>1?'them':'it'} to add to your progress. Each one is a single Claude request on your plan.</p>
+    <ul class="hist">${pend.slice(0,6).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}${scoreErr[x.id]?' · '+esc(scoreErr[x.id]):''}</small></div>
+    <button class="btn sm brick" data-score="${esc(x.id)}" ${!sample||scoring[x.id]?'disabled':''}>${scoring[x.id]?'Scoring…':'Score it'}</button></li>`).join('')}</ul>`;
+  $('#fbEmpty').hidden=scored.length>0;$('#fbMain').hidden=!scored.length;
+  if(!scored.length){$('#fbTitle').textContent='Your progress';return}
+  const types=[...new Set(scored.map(x=>x.type))];if(FB.type!=='All'&&!types.includes(FB.type))FB.type='All';
+  $('#fbType').hidden=types.length<2;
+  $('#fbType').innerHTML=['All',...types].map(t=>`<button type="button" class="chip" data-v="${esc(t)}" aria-pressed="${FB.type===t}">${esc(t==='All'?'All types':t)}</button>`).join('');
+  const S=fbS=FB.type==='All'?scored:scored.filter(x=>x.type===FB.type);
+  const ov=S.map(x=>x.report.overall),avg=Math.round(ov.reduce((a,b)=>a+b,0)/ov.length),last=ov[ov.length-1],first=ov[0],d=last-first;
+  $('#fbTitle').textContent=S.length<2?`First scored session: ${last} out of 100`:d>0?`Your latest score is ${last}, up ${d} from your first`:d<0?`Your latest score is ${last}, down ${-d} from your first`:`Your latest score is ${last}, level with your first`;
+  const prev=ov.length>1?last-ov[ov.length-2]:null;
+  $('#fbStats').innerHTML=[[last,'latest'+(prev===null?'':` (${prev>=0?'+':''}${prev} vs previous)`)],[avg,'average'],[Math.max(...ov),'best'],[S.length,'sessions scored']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+  $('#fbChartNote').textContent=S.length<2?'Score one more session to start a trend line.':'Session score out of 100, oldest on the left. Hover or tap a point for details.';
+  drawTrend();
+  const withAns=S.filter(x=>(x.report.answered??1)>0),dm={};
+  DIMS.forEach(([k])=>dm[k]=withAns.length?Math.round(withAns.reduce((a,x)=>a+(+x.report.dims[k]||0),0)/withAns.length*10)/10:0);
+  $('#fbDims').innerHTML=dimsHtml(dm);
+  const lo=DIMS.slice().sort((a,b)=>dm[a[0]]-dm[b[0]])[0];
+  $('#fbDimNote').textContent=withAns.length?`${lo[1]} is your lowest criterion. ${{clarity:'Lead with the answer, then support it, and cut filler.',depth:'Add a concrete detail, a number or a trade-off to each answer.',accuracy:'Check facts on the topics below, and answer the exact question asked.',structure:'Use a fixed shape for each type, such as STAR for stories.'}[lo[0]]}`:'';
+  const mt=TYPES.filter(t=>scored.some(x=>x.type===t));
+  $('#fbMx').innerHTML=`<tr><th>Type</th>${DIFFS.map(l=>`<th>${l}</th>`).join('')}</tr>`+mt.map(t=>`<tr><td>${esc(t)}</td>${DIFFS.map(l=>{const a=scored.filter(x=>x.type===t&&x.level===l);
+    return `<td>${a.length?`<b>${Math.round(a.reduce((s,x)=>s+x.report.overall,0)/a.length)}</b> <small>(${a.length})</small>`:'<small>–</small>'}</td>`}).join('')}</tr>`).join('');
+  const W=FB.type==='All'?WEAK:WEAK.filter(w=>w.type===FB.type);
+  $('#fbWeakEmpty').hidden=W.length>0;
+  $('#fbWeak').innerHTML=W.slice(0,10).map(w=>`<li><div><b>${esc(w.topic)}</b><small>${w.count>1?'Flagged in '+w.count+' sessions':'Flagged once'} · last ${esc(sdate(w.lastAt))} · ${esc(w.type)}${w.why?' · '+esc(w.why):''}</small></div>
+    <button class="btn sm alt" data-practise="${esc(w.topic)}">Practise this</button></li>`).join('');
+  $('#fbList').innerHTML=S.slice().reverse().slice(0,15).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${x.report.answered??''} of ${x.n} answered${x.report.improve[0]?' · Next: '+esc(x.report.improve[0]):''}</small></div>
+    <span class="pts">${+x.report.overall}</span><button class="btn sm alt" data-open="${esc(x.id)}">Open report</button></li>`).join('');
+}
+function drawTrend(){
+  const svg=$('#fbChart'),S=fbS;if(!svg||$('#fbMain').hidden||!S.length)return;
+  const w=svg.clientWidth||600,h=230,pl=34,pr=24,pt=18,pb=28;
+  const X=i=>S.length<2?pl+(w-pl-pr)/2:pl+i*(w-pl-pr)/(S.length-1),Y=v=>pt+(100-v)*(h-pt-pb)/100;
+  const pts=S.map((x,i)=>[X(i),Y(x.report.overall)]);
+  let g=[0,50,100].map(v=>`<line class="gl" x1="${pl}" x2="${w-pr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="ax" x="${pl-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('');
+  if(pts.length>1)g+=`<polyline class="ln" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+  g+=pts.map((p,i)=>`<circle class="pt" data-i="${i}" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('');
+  const lp=pts[pts.length-1];g+=`<text class="lb" x="${lp[0]}" y="${lp[1]-12}" text-anchor="${S.length<2?'middle':'end'}">${+S[S.length-1].report.overall}</text>`;
+  g+=`<text class="ax" x="${pts[0][0]}" y="${h-6}" text-anchor="${S.length<2?'middle':'start'}">${esc(sdate(S[0].startedAt))}</text>`;
+  if(S.length>1)g+=`<text class="ax" x="${lp[0]}" y="${h-6}" text-anchor="end">${esc(sdate(S[S.length-1].startedAt))}</text>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+}
+function trendHover(e){
+  const svg=$('#fbChart'),S=fbS,tip=$('#fbTip');if(!S.length)return;
+  const b=svg.getBoundingClientRect(),cs=[...svg.querySelectorAll('.pt')];let k=0,best=1e9;
+  cs.forEach((c,i)=>{const dx=Math.abs(+c.getAttribute('cx')-(e.clientX-b.left));if(dx<best){best=dx;k=i}});
+  cs.forEach((c,i)=>c.classList.toggle('on',i===k));const c=cs[k],x=S[k];
+  tip.textContent=`${sdate(x.startedAt)} · ${x.type} · ${x.level} · ${x.report.overall}`;
+  tip.style.left=c.getAttribute('cx')+'px';tip.style.top=c.getAttribute('cy')+'px';tip.hidden=false;
+}
+function fbBoot(){
+  $('#fbType').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;FB.type=b.dataset.v;fbRender()};
+  const svg=$('#fbChart');svg.addEventListener('pointermove',trendHover);svg.addEventListener('pointerdown',trendHover);
+  svg.addEventListener('pointerleave',()=>{$('#fbTip').hidden=true;svg.querySelectorAll('.pt').forEach(c=>c.classList.remove('on'))});
+  const fbRO=new ResizeObserver(()=>drawTrend());fbRO.observe(svg);
+  document.addEventListener('click',e=>{
+    const s=e.target.closest('[data-score]');if(s){scoreSession(s.dataset.score);return}
+    const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;ivMode='review';location.hash='#interview';return}
+    const p=e.target.closest('[data-practise]');if(p){const w=WEAK.find(z=>z.topic===p.dataset.practise);
+      IV={...IV,type:w?.type||IV.type,level:w?.level||IV.level,focus:p.dataset.practise};$('#ivFocus').value=IV.focus;ivMode='setup';cur=null;location.hash='#interview';toast('Focus set to '+p.dataset.practise)}
+  });
+  WEAK=weakAgg();
 }
 
 function aiErr(e){return e?.code==='rate_limited'?'You have hit your Claude usage limit for now. Your progress is saved; continue later.':e?.code==='not_granted'?'Claude access was not allowed for this app.':'Claude did not answer this time. Try again in a moment.'}
@@ -705,8 +955,9 @@ async function ivAnswer(skip){
   else{x.pending=null;x.status='done';x.endedAt=Date.now()}
   try{localStorage.removeItem('ips-draft-'+qKey)}catch(e){}
   persist(x);
-  if(x.status==='done'){ivMode='review';toast('Interview complete')}
+  if(x.status==='done'){ivMode='review';toast('Interview complete. Scoring your answers…')}
   ivRender();if(ivMode==='run')$('#ivA').focus();
+  if(x.status==='done')scoreSession(x.id);
 }
 function renderRunBusy(){avSet();['#ivSend','#ivSkip','#ivPause','#ivEnd'].forEach(s=>$(s).disabled=true);$('#ivA').readOnly=true;$('#ivBusy').hidden=false}
 function twoTap(btn,label,fn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn()}
@@ -720,15 +971,16 @@ function ivBoot(hot){
   $('#ivA').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ivAnswer(false)}});
   $('#ivA').addEventListener('input',()=>{lastType=Date.now();avSet();try{localStorage.setItem('ips-draft-'+qKey,$('#ivA').value)}catch(e){}});
   vBoot();
+  fbBoot();
   $('#ivPause').onclick=()=>{leaveRun();ivMode='setup';cur=null;ivRender();toast('Saved. Continue it from Past sessions.')};
-  $('#ivEnd').onclick=e=>twoTap(e.currentTarget,'Finish now',()=>{const x=SS[cur];if(!x)return;leaveRun();x.status='ended';x.pending=null;x.endedAt=Date.now();persist(x);ivMode='review';ivRender()});
+  $('#ivEnd').onclick=e=>twoTap(e.currentTarget,'Finish now',()=>{const x=SS[cur];if(!x)return;leaveRun();x.status='ended';x.pending=null;x.endedAt=Date.now();persist(x);ivMode='review';ivRender();scoreSession(x.id)});
   $('#rvBack').onclick=()=>{ivMode='setup';cur=null;ivRender()};
   $('#rvCont').onclick=()=>{ivMode='run';ivRender()};
   $('#rvAgain').onclick=()=>{const x=SS[cur];if(x)IV={...IV,type:x.type,level:x.level,len:LENS.includes(x.n)?x.n:IV.len,focus:x.focus||''};$('#ivFocus').value=IV.focus;ivMode='setup';cur=null;ivRender();window.scrollTo(0,0)};
   $('#ivHist').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id;
     if(b.dataset.act==='cont'){cur=id;ivMode='run';ivRender();window.scrollTo(0,0)}
     else if(b.dataset.act==='view'){cur=id;ivMode='review';ivRender();window.scrollTo(0,0)}
-    else twoTap(b,'Delete',()=>{delete SS[id];lsSave();sessCol?.doc(id).delete().catch(()=>{});renderHist();toast('Session deleted')})};
+    else twoTap(b,'Delete',()=>{delete SS[id];lsSave();sessCol?.doc(id).delete().catch(()=>{});syncWeak();renderHist();toast('Session deleted')})};
   $('#ivFocus').value=IV.focus||'';
   $('#ivFocus').addEventListener('input',()=>IV.focus=$('#ivFocus').value);
   setInterval(()=>{if(ivMode==='run'&&!$('#v-interview').hidden&&!busy)$('#ivClock').textContent=fmt((Date.now()-qStart)/1000);if(lastType&&Date.now()-lastType>1600){lastType=0;avSet()}},1000);
@@ -800,15 +1052,15 @@ function vBoot(){
 
 /* routes */
 const SOON={
- feedback:{t:'Feedback and scores',lead:'Clear scores for every answer and a picture of how you improve over time.',when:'Arriving in the next update.',steps:['Each answer is scored on clarity, depth and accuracy.','See a model answer next to yours.','Get two or three concrete tips to improve.','A progress view tracks your scores across sessions.']},
  learn:{t:'Learn',lead:'Short lessons on the topics where your answers were weakest.',when:'Arriving with Teach mode.',steps:['Lessons are picked from your gaps and low scores.','Each lesson explains the idea with an example from your target role.','Finish with a quick check question.','Lessons you finish update your readiness.']},
  teach:{t:'Teach',lead:'Explain a concept in your own words. Claude plays a curious student, asks questions, then grades how well you taught it.',when:'Arriving with Learn mode.',steps:['Pick a topic, or take one from your gaps.','Explain it as if to a junior colleague.','The student asks follow-up questions where your explanation was unclear.','Get a grade on accuracy, clarity and examples, with what to fix.']}
 };
 function route(){
-  let r=location.hash.slice(1);if(!['profile','interview',...Object.keys(SOON)].includes(r))r='profile';
+  let r=location.hash.slice(1);if(!['profile','interview','feedback',...Object.keys(SOON)].includes(r))r='profile';
   document.querySelectorAll('nav.rail a').forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  $('#v-profile').hidden=r!=='profile';$('#v-interview').hidden=r!=='interview';$('#v-soon').hidden=!SOON[r];
+  $('#v-profile').hidden=r!=='profile';$('#v-interview').hidden=r!=='interview';$('#v-feedback').hidden=r!=='feedback';$('#v-soon').hidden=!SOON[r];
   if(r==='interview')ivRender();else leaveRun();
+  if(r==='feedback')fbRender();
   if(SOON[r]){const s=SOON[r];$('#soonTitle').textContent=s.t;$('#soonLead').textContent=s.lead;$('#soonWhen').textContent=s.when;
     $('#soonSteps').innerHTML=s.steps.map((x,i)=>`<li><span>${i+1}</span><div>${esc(x)}</div></li>`).join('');
     kv($('#soonProfile'));
