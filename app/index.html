@@ -1450,6 +1450,9 @@ let tts=null,dict=null,voiceOn=true,ttsState='idle',dictState='idle',fakeTalk=0,
 try{voiceOn=localStorage.getItem('ips-voice')!=='off'}catch(e){}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
+const DICT_TIP=(()=>{const u=navigator.userAgent||'';
+  const k=/iPhone|iPad|Android/i.test(u)?'tap the mic on your keyboard':/Mac/i.test(u)?'press Fn twice (or Edit, Start Dictation)':/Windows/i.test(u)?'press Windows key + H':'use your device\'s dictation';
+  return 'To answer out loud, click in the box and '+k+'. Your words are typed in for you. Or just type.'})();
 const vCtx=()=>location.hash.slice(1)==='teach'?'t':'v';
 function avSet(){
   const talking=ttsState==='starting'||ttsState==='speaking'||Date.now()<fakeTalk;
@@ -1459,6 +1462,45 @@ function avSet(){
     const st=b?'thinking':tk?'speaking':ls?'listening':'';
     av.setAttribute('class','av'+(st?' '+st:''));
     $(c).textContent=b?'Thinking…':tk?say:ls&&dictState==='listening'?'Listening…':ls?'Listening':''});
+}
+/* browser speech fallback: viewers without Claude's voice (outside the owner's organization) get the browser's own free voices */
+function webTts(){
+  const S=window.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance!=='function')return null;
+  let st='idle',gen=0,broken=false;const cbs=[];
+  const set=x=>{if(st===x)return;st=x;cbs.forEach(f=>{try{f({state:x})}catch(e){}})};
+  const eng=()=>S.getVoices().filter(v=>/^en/i.test(v.lang));
+  const best=vs=>vs.find(v=>/natural|neural|online/i.test(v.name))||vs.find(v=>/google|samantha|aria|jenny|daniel/i.test(v.name))||vs.find(v=>v.default)||vs[0];
+  const pick=w=>{const vs=eng();if(!vs.length)return null;const a=best(vs);if(w!==SAM_VOICE)return a;
+    const rest=vs.filter(v=>v!==a&&v.lang.slice(0,5)===a.lang.slice(0,5));return rest.length?best(rest):a};
+  const chunks=t=>{const out=[];let cur='';(String(t||'').match(/[^.!?;:]+[.!?;:]*\s*|\S+/g)||[]).forEach(x=>{
+    if((cur+x).length>200&&cur){out.push(cur.trim());cur=''}cur+=x;while(cur.length>240){out.push(cur.slice(0,240));cur=cur.slice(240)}});
+    if(cur.trim())out.push(cur.trim());return out};
+  return {web:true,
+    speak(lines,opts={}){
+      const arr=typeof lines==='string'?[{text:lines}]:lines;const my=++gen;S.cancel();try{S.resume()}catch(e){}
+      const parts=[];arr.forEach(l=>chunks(l.text).forEach(c=>parts.push({text:c,voice:l.voice||opts.voice,rate:l.rate||opts.rate||1})));
+      if(!parts.length){set('idle');return Promise.resolve()}
+      set('speaking');
+      return new Promise((res,rej)=>{let i=0;
+        const next=()=>{if(my!==gen)return rej({code:'stopped'});if(i>=parts.length){set('idle');return res()}
+          const p=parts[i++],u=new SpeechSynthesisUtterance(p.text),v=pick(p.voice);
+          if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=Math.max(.7,Math.min(1.5,p.rate));
+          let ok=false;u.onstart=()=>{ok=true;broken=false};
+          const wd=setTimeout(()=>{if(!ok&&my===gen){gen++;S.cancel();set('idle');broken=true;rej({code:'unavailable'})}},4000);
+          u.onend=()=>{clearTimeout(wd);ok=true;next()};
+          u.onerror=e=>{if(my!==gen)return rej({code:'stopped'});set('idle');gen++;
+            rej({code:e.error==='not-allowed'?'needs_click':e.error==='interrupted'||e.error==='canceled'?'stopped':'unavailable'})};
+          S.speak(u)};
+        next()})},
+    stop(){gen++;S.cancel();set('idle');return Promise.resolve()},
+    active(){return st!=='idle'},
+    onState(f){cbs.push(f)}
+  };
+}
+async function webTtsReady(){
+  const S=window.speechSynthesis;if(!S)return null;
+  if(!S.getVoices().length)await new Promise(r=>{const t=setTimeout(r,2500);S.addEventListener?.('voiceschanged',()=>{clearTimeout(t);r()},{once:true})});
+  return S.getVoices().some(v=>/^en/i.test(v.lang))?webTts():null;
 }
 function hush(){fakeTalk=0;if(tts&&tts.active())tts.stop().catch(()=>{});avSet()}
 function leaveRun(){hush();if(dict&&dict.active())dict.stop().catch(()=>{})}
@@ -1479,7 +1521,7 @@ function vRender(){
     const m=$('#'+p+'Mic');m.hidden=!dict;
     const live=dictState!=='idle'&&vCtx()===p;m.innerHTML=MIC+(live?'Stop and keep text':p==='t'?'Speak your explanation':'Speak your answer');m.classList.toggle('live',live);
     m.disabled=p==='t'?tBusy:busy;
-    $('#'+p+'Hint').textContent=!dict?'Voice answers work in Chrome, Edge and the Claude desktop app. Type here otherwise.':'';
+    $('#'+p+'Hint').textContent=!dict?DICT_TIP:'';
   });
   lnListenRender();avSet();
 }
@@ -1502,9 +1544,9 @@ function vBoot(){
   });
   (async()=>{
     let c=window.claude;for(let i=0;i<25&&!c?.use;i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
-    if(!c?.use)return;
+    if(!c?.use){tts=await webTtsReady().catch(()=>null);if(tts)tts.onState(({state})=>{ttsState=state;vRender()});vRender();return}
     const [t,d]=await Promise.all([c.use('tts').catch(()=>null),c.use('dictation').catch(()=>null)]);
-    tts=t;dict=d;
+    tts=t||await webTtsReady().catch(()=>null);dict=d;
     if(tts)tts.onState(({state})=>{ttsState=state;vRender()});
     if(dict){
       dict.onState(({state,reason})=>{dictState=state;if(state==='idle'){$('#vPartial').textContent='';$('#tPartial').textContent='';if(reason==='not_granted'||reason==='unavailable'){dict=null}}vRender()});
