@@ -20,7 +20,7 @@ MockMentor runs inside Claude, so there is nothing to install on a server and no
 2. Allow the app to use Claude when it asks. Questions, follow-ups and notes run on your own Claude plan and count toward your usage limits.
 3. Go to **My profile**: add your target role, upload or paste your resume, paste the job description, pick interview types and a level, then **Save profile**.
 4. Go to **Mock interview**, choose type, level and number of questions, and press **Start interview**.
-5. To answer by voice, press **Speak your answer** and allow the microphone when asked. Press **Voice on/off** to mute the interviewer.
+5. Answer by voice or typing (see [Voice support](#voice-support)). Press **Voice on/off** to mute the interviewer.
 6. Go to **Learn**, pick a weak topic (or type one), choose a level and press **Build lesson**. Answer the quick check at the end.
 7. Go to **Teach**, pick a topic and who you are explaining it to, then explain it by voice or typing. The listener asks follow-up questions, then Claude grades your explanation.
 
@@ -32,8 +32,9 @@ In the Claude desktop app (Mac, Windows or Linux), open MockMentor and press **I
 
 ### Voice support
 
-- Spoken questions and dictated answers use Claude's built-in voice features. They work in Chrome, Edge and the Claude desktop app's main window, not in Safari, Firefox or the Claude mobile apps.
-- They are only offered to people in the app owner's Claude organization. Anyone else sees the same interview without voice and types their answers.
+- People in the app owner's Claude organization hear questions in a Claude voice and can dictate answers with **Speak your answer**, where Claude supports it.
+- Everyone else hears questions in their browser's own voice, and answers out loud with their device's dictation: the keyboard mic on a phone, Windows key + H on Windows, or Fn twice on a Mac.
+- If a phone stays silent, press **Hear it again** once. Some browsers only start speech after a tap.
 - Typing always works.
 
 ### Run your own copy
@@ -42,12 +43,13 @@ In the Claude desktop app (Mac, Windows or Linux), open MockMentor and press **I
 2. Ask it to declare these capabilities: `db`, `user`, `sample`, `desktop`, `ui` (claims: all), `tts`, `dictation`.
 3. Share it as above.
 
-## Status
+## What it does
 
-- Step 1 (done): app shell, profile intake (resume and job description upload or paste), resume vs job skill match, Claude readiness brief.
-- Step 2 (done): mock interview engine. Questions are generated from the resume and job description for the chosen type and level, asked one at a time with follow-ups, with short notes on each answer and a saved session history. An animated interviewer avatar reads questions aloud, and answers can be spoken or typed.
-- Step 3 (done): feedback and progress. Each finished session is scored by Claude per question on clarity, depth, accuracy and structure (STAR for behavioral), with a stronger sample answer for every question and a session report (score out of 100, strengths, top three improvements, topics to study). The Feedback page charts scores over time, averages by criterion and by type and level, and lists recurring weak topics with a one-click practice session.
-- Step 4 (done): Learn and Teach modes. Learn builds a lesson for any topic (from interview weak topics, job-description gaps, likely interview topics, or typed in) at Basic, Intermediate or Hard level: plain explanation, a worked example for the target role, common mistakes, key points, a typical interview question with a strong answer, and a three-question quick check. Lessons can be read aloud. Teach has the candidate explain a topic to a voiced listener (a beginner, a junior colleague or an interviewer) who asks up to two or three questions about gaps; Claude then grades the explanation on accuracy, clarity, coverage and examples, lists what was missed or wrong, and gives a stronger explanation.
+- **Profile**: resume and job description by upload or paste, a skill match between the two, and a readiness brief from Claude.
+- **Mock interview**: questions built from the resume and job, asked one at a time by a large on-screen interviewer, with follow-ups, short notes on each answer and a saved history.
+- **Feedback**: each finished session is scored on clarity, depth, accuracy and structure, with a stronger answer for every question. A dashboard tracks scores over time and recurring weak topics.
+- **Learn**: a short lesson on any topic at the chosen level, with a worked example, common mistakes and a three-question check. Lessons can be read aloud.
+- **Teach**: explain a topic to a listener who asks questions back, then get graded on accuracy, clarity, coverage and examples.
 
 ## Source
 
