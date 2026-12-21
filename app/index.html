@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#5f5a53,#a8a198);--line:light-dark(#d3cec6,#3a3530);--brick:light-dark(#c8371e,#e8573c);--brickbg:light-dark(#f7dfd8,#3a1d16);--ok:light-dark(#1f6b45,#5fc48f);--okbg:light-dark(#dcefe3,#15301f)}
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#eeeae4);--mute:light-dark(#5f5a53,#a8a198);--line:light-dark(#d3cec6,#3a3530);--brick:light-dark(#c8371e,#e8573c);--brickbg:light-dark(#f7dfd8,#3a1d16);--ok:light-dark(#1f6b45,#5fc48f);--okbg:light-dark(#dcefe3,#15301f);--rail:light-dark(#141210,#0d0b0a);--railink:#e7e4df}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -21,16 +21,17 @@ p{margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--brick);outline-offset:2px}
 .app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100%}
-header.top{display:none}
-nav.rail{background:var(--ink);color:var(--bg);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+nav.rail{scrollbar-width:none;background:var(--rail);color:var(--railink);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
 .brand{font-weight:700;font-size:19px;padding:4px 10px 18px;line-height:1.15}
 .brand small{display:block;font-weight:400;font-size:13px;opacity:.7;margin-top:4px}
 nav.rail a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:8px;color:inherit;text-decoration:none;font-weight:500}
-nav.rail a:hover{background:color-mix(in srgb,var(--bg) 12%,transparent)}
+nav.rail a:hover{background:color-mix(in srgb,var(--railink) 12%,transparent)}
 nav.rail a[aria-current=page]{background:var(--brick);color:#fff}
-nav.rail{scrollbar-width:none}nav.rail a{white-space:nowrap}
-nav.rail a .tag{margin-left:auto;font-size:12px;opacity:.65;font-weight:400}
-nav.rail .foot{margin-top:auto;font-size:13px;opacity:.75;padding:10px}
+nav.rail a .l{display:inline-block;white-space:nowrap}
+nav.rail a .l::first-letter{text-transform:uppercase}
+nav.rail .foot{margin-top:auto;padding:10px}
+nav.rail .foot .status{font-size:13px;color:inherit;opacity:.8}
+nav.rail .foot .btn{margin-top:10px;color:inherit;border-color:currentColor}
 nav.rail svg{width:18px;height:18px;flex:none}
 main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;width:100%}
 .head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:26px}
@@ -40,11 +41,11 @@ main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;width:100%}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--brick)}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
-.panel+.panel{margin-top:20px}
+.panel+.panel:not(aside){margin-top:20px}
 .panel h2{margin-bottom:4px}
 .panel .sub{color:var(--mute);font-size:15px;margin-bottom:18px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+label,.lab{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 input[type=text],select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
 textarea{min-height:170px;resize:vertical;line-height:1.5}
 .field{margin-bottom:16px}
@@ -65,21 +66,14 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 .pill.miss{background:var(--brickbg);border-color:transparent;color:var(--brick)}
 .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
 .meter{display:flex;align-items:baseline;gap:12px;margin:6px 0 12px}
-.meter b{font-size:52px;line-height:1;font-weight:700;color:var(--brick)}
+.meter b{flex:none;font-size:52px;line-height:1;font-weight:700;color:var(--brick)}
 .bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 .bar i{display:block;height:100%;background:var(--brick);width:0;transition:width .4s}
 .list{margin:8px 0 0;padding-left:20px}
 .list li{margin-bottom:4px}
-.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;font-size:15px}
-.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:500}
-.soon{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
 .steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg);border-radius:10px}
 .steps li span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
-.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
-.levels div{padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.levels div b{display:block;font-size:18px}
-.levels div:nth-child(3){background:var(--brick);color:#fff;border-color:var(--brick)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
 .empty{padding:22px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
@@ -92,7 +86,6 @@ claude-header{display:flex;align-items:center;gap:8px}
 .ivmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:12px}
 .ivmeta b{color:var(--ink)}
 #ivMeta,#tcMeta{display:flex;flex-wrap:wrap;gap:4px 14px}
-#lnPanel{margin-top:0}
 .ivclock{margin-left:auto;font-variant-numeric:tabular-nums}
 .ivq{font-size:clamp(21px,2.4vw,28px);font-weight:600;line-height:1.3;margin:6px 0 18px}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--brick);color:#fff}
@@ -103,7 +96,9 @@ claude-header{display:flex;align-items:center;gap:8px}
 .fb p{padding-left:12px;border-left:3px solid var(--ok)}
 .fb p.fix{border-color:var(--brick)}
 .fb span{font-weight:600}
-.last{border-color:var(--ok)}
+#lnPanel{margin-top:0}
+details.sofar summary{cursor:pointer;font-weight:700;font-size:17px}
+details.sofar .log{margin-top:14px}
 .log{display:grid;gap:10px;max-height:70vh;overflow:auto}
 .turn{padding:12px 14px;border-radius:10px;background:var(--bg)}
 .turn .who{font-size:13px;color:var(--mute);font-weight:600;margin-top:8px}
@@ -123,9 +118,14 @@ claude-header{display:flex;align-items:center;gap:8px}
 .wait{display:inline-flex;gap:4px}.wait i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1s infinite alternate}
 .wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
 @keyframes pulse{from{opacity:.2}to{opacity:1}}
-.stage{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:start;margin-top:16px}
-.avwrap{text-align:center}
-.av{width:132px;height:132px;display:block}
+.call{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(18px,2.4vw,30px);align-items:start}
+.tile{position:sticky;top:20px;aspect-ratio:4/5;max-height:calc(100vh - 40px);width:100%;border-radius:12px;overflow:hidden;background:#b5321b;box-shadow:inset 0 0 0 0 #fff;transition:box-shadow .2s}
+.tile.sam{background:#1f6b45}
+.tile:has(.speaking){box-shadow:0 0 0 4px var(--panel),0 0 0 7px #b5321b}
+.tile.sam:has(.speaking){box-shadow:0 0 0 4px var(--panel),0 0 0 7px #1f6b45}
+.av{position:absolute;left:-8%;top:0;width:116%;height:100%;display:block}
+.plate{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;padding:5px 12px;border-radius:8px;background:rgb(20 18 16/.82);color:#fff;font-size:14px}
+.plate b{font-weight:600}
 .av .eyes{transform-box:view-box;transform-origin:60px 54px;animation:blink 4.6s infinite}
 .av .look{transition:transform .3s}
 .av.thinking .look{transform:translate(2px,-3px)}
@@ -136,12 +136,12 @@ claude-header{display:flex;align-items:center;gap:8px}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 @keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(3.4)}}
 @keyframes nod{0%,100%{transform:none}50%{transform:translateY(1.5px) rotate(-2.5deg)}}
-.avcap{font-size:13px;color:var(--mute);min-height:20px;margin-top:6px}
 .vbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
 .vbar svg{width:16px;height:16px}
 .btn.on{background:var(--okbg);color:var(--ok);border-color:transparent}
 .mic.live{background:var(--brick);border-color:var(--brick);color:#fff}
-.partial{font-style:italic;color:var(--mute);min-height:1.5em;margin-top:6px}
+.partial{font-style:italic;color:var(--mute);margin-top:6px}
+.partial:empty{display:none}
 .scroll{overflow-x:auto}
 .score{display:flex;align-items:baseline;gap:8px;margin:8px 0 4px}
 .score b{font-size:60px;line-height:1;font-weight:700;color:var(--brick)}
@@ -203,15 +203,16 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
 .ckw.noc{border-color:var(--brick)}
 .who{font-size:13px;color:var(--mute);font-weight:600}
 .wrongl li::marker{color:var(--brick)}
-@media(max-width:900px){.grid,.soon,.iv,.rep,.ln{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.stage{grid-template-columns:84px minmax(0,1fr);gap:12px}.av{width:84px;height:84px}}
+@media(max-width:900px){.grid,.iv,.rep,.ln{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px) and (min-width:761px){.call{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}}
 @media(max-width:760px){
  .app{grid-template-columns:minmax(0,1fr)}
- nav.rail{position:sticky;top:0;height:auto;flex-direction:row;overflow-x:auto;padding:8px 10px;z-index:5;gap:4px}
- .brand,nav.rail .foot{display:none}
- nav.rail a{flex:none;padding:8px 12px}
- nav.rail a .tag{display:none}
- .levels{grid-template-columns:minmax(0,1fr)}
+ nav.rail{height:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px;z-index:5;gap:2px}
+ .brand,nav.rail .foot,nav.rail .w{display:none}
+ nav.rail a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:13px;line-height:1.2}
+ .call{grid-template-columns:minmax(0,1fr)}
+ .tile{position:relative;top:0;aspect-ratio:auto;height:clamp(230px,40svh,340px)}
+ .av{left:0;width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -220,13 +221,13 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
 <div class="app">
 <nav class="rail" aria-label="Sections">
   <div class="brand">MockMentor<small>Practise, get feedback, teach it back</small></div>
-  <a href="#profile" data-r="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>My profile</a>
-  <a href="#interview" data-r="interview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Mock interview</a>
-  <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Feedback</a>
-  <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg>Learn</a>
-  <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg>Teach</a>
+  <a href="#profile" data-r="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="l"><span class="w">My </span>profile</span></a>
+  <a href="#interview" data-r="interview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="l"><span class="w">Mock </span>interview</span></a>
+  <a href="#feedback" data-r="feedback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="l">Feedback</span></a>
+  <a href="#learn" data-r="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a2 2 0 0 0-2 2"/></svg><span class="l">Learn</span></a>
+  <a href="#teach" data-r="teach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18v12H3zM8 20h8M12 16v4"/></svg><span class="l">Teach</span></a>
   <div class="foot"><span class="status"><span class="dot" id="syncDot"></span><span id="syncText">Connecting…</span></span>
-    <button class="btn sm alt" id="installBtn" hidden style="margin-top:10px;color:inherit;border-color:currentColor">Install desktop app</button>
+    <button class="btn sm alt" id="installBtn" hidden>Install desktop app</button>
   </div>
 </nav>
 
@@ -254,10 +255,10 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
           <div><label for="f-years">Years of experience</label>
             <select id="f-years"><option value="">Choose</option><option>Student or fresher</option><option>1 to 2 years</option><option>3 to 5 years</option><option>6 to 9 years</option><option>10+ years</option></select></div>
         </div>
-        <div class="field"><label>Interview types to practise</label>
-          <div class="chips" id="types"></div></div>
-        <div class="field"><label>Starting difficulty</label>
-          <div class="chips" id="diff"></div></div>
+        <div class="field"><span class="lab" id="types-l">Interview types to practise</span>
+          <div class="chips" id="types" role="group" aria-labelledby="types-l"></div></div>
+        <div class="field"><span class="lab" id="diff-l">Starting difficulty</span>
+          <div class="chips" id="diff" role="group" aria-labelledby="diff-l"></div></div>
       </div>
 
       <div class="panel">
@@ -279,7 +280,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
         </div>
         <textarea id="f-jd" placeholder="Paste the job description here"></textarea>
         <div class="actions" style="margin-top:16px">
-          <button class="btn brick" type="submit" id="saveBtn">Save profile</button>
+          <button class="btn brick" type="submit">Save profile</button>
           <button class="btn alt" type="button" id="clearBtn">Clear all</button>
           <span class="hint" id="savedAt"></span>
         </div>
@@ -312,18 +313,14 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
         <p class="err" id="aiErr" hidden></p>
       </div>
 
-      <div class="panel">
-        <h2>Saved profile</h2>
-        <dl class="kv" id="summary"></dl>
-      </div>
     </aside>
   </div>
 </section>
 
 <section id="v-interview" hidden>
-  <div class="head">
+  <div class="head" id="ivHead">
     <div>
-      <h1 id="ivTitle">Mock interview</h1>
+      <h1>Mock interview</h1>
       <p id="ivLead">Claude plays the interviewer. Questions come from your resume and target job, one at a time, with follow-ups when an answer needs more. Each session is saved to your account.</p>
     </div>
   </div>
@@ -333,10 +330,10 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
       <h2>Start a session</h2>
       <p class="sub" id="ivCtx"></p>
       <div id="ivNeed" class="empty" hidden>Add at least your target role on <a href="#profile">My profile</a>, then come back. A resume and job description make the questions far more specific.</div>
-      <div class="field"><label>Interview type</label><div class="chips" id="ivType"></div></div>
-      <div class="field"><label>Level</label><div class="chips" id="ivLevel"></div>
+      <div class="field"><span class="lab" id="ivType-l">Interview type</span><div class="chips" id="ivType" role="group" aria-labelledby="ivType-l"></div></div>
+      <div class="field"><span class="lab" id="ivLevel-l">Level</span><div class="chips" id="ivLevel" role="group" aria-labelledby="ivLevel-l"></div>
         <p class="hint" id="ivLevelHint" style="margin-top:8px"></p></div>
-      <div class="field"><label>Number of questions</label><div class="chips" id="ivLen"></div>
+      <div class="field"><span class="lab" id="ivLen-l">Number of questions</span><div class="chips" id="ivLen" role="group" aria-labelledby="ivLen-l"></div>
         <p class="hint" style="margin-top:8px">Follow-ups are extra and do not count toward this.</p></div>
       <div class="field"><label for="ivFocus">Focus (optional)</label><input type="text" id="ivFocus" placeholder="e.g. Kafka, a project on my resume, conflict with a manager"></div>
       <div class="actions">
@@ -355,39 +352,33 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     </aside>
   </div>
 
-  <div id="ivRun" class="iv" hidden>
-    <div>
-      <div class="panel">
+  <div id="ivRun" hidden>
+    <div class="panel call">
+      <div class="tile">
+        <svg class="av" id="av" viewBox="8 9 104 111" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Interviewer">
+          <path d="M14 122c4-24 22-35 46-35s42 11 46 35z" fill="#1d1a17"/>
+          <path d="M49 88l11 13 11-13z" fill="#f3efe9"/>
+          <path d="M48 87.5l12 21-9 13.500-9-24zM72 87.500l-12 21 9 13.500 9-24z" fill="#2c2722"/>
+          <path d="M52 72h16v17l-8 8-8-8z" fill="#b2744d"/>
+          <g class="head">
+            <path d="M52 76q8 7 16 0v4q-8 6-16 0z" fill="#965d3b"/>
+            <ellipse cx="38" cy="56" rx="4" ry="6" fill="#bf8159"/><ellipse cx="82" cy="56" rx="4" ry="6" fill="#bf8159"/>
+            <ellipse cx="60" cy="53" rx="23" ry="27" fill="#c98b62"/>
+            <path d="M36 52c-3-22 9-34 25-34 17 0 28 12 24 34-2-9-7-15-13-16-9 7-22 8-36 16z" fill="#231c17"/>
+            <path d="M46 46q5-3 10 0M64 46q5-3 10 0" stroke="#231c17" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <g class="look"><g class="eyes"><ellipse cx="51" cy="54" rx="2.6" ry="3.2" fill="#1a1410"/><ellipse cx="69" cy="54" rx="2.6" ry="3.2" fill="#1a1410"/></g></g>
+            <path d="M60 57q-2.5 6 1 7" stroke="#a5683f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <ellipse class="mouth" cx="60" cy="70" rx="6" ry="1.7" fill="#7a2f22"/>
+          </g>
+        </svg>
+        <p class="plate"><b>Interviewer</b><span id="avCap" aria-live="polite"></span></p>
+      </div>
+      <div>
         <div class="ivmeta"><span id="ivMeta"></span><span class="ivclock" id="ivClock" aria-label="Time on this question">0:00</span></div>
-        <div class="bar"><i id="ivBar"></i></div>
-        <div class="stage">
-          <div class="avwrap">
-            <svg class="av" id="av" viewBox="0 0 120 120" role="img" aria-label="Interviewer">
-              <defs><clipPath id="avc"><circle cx="60" cy="60" r="60"/></clipPath></defs>
-              <circle cx="60" cy="60" r="60" fill="var(--brick)"/>
-              <g clip-path="url(#avc)">
-                <path d="M14 122c4-24 22-35 46-35s42 11 46 35z" fill="#1d1a17"/>
-                <rect x="52" y="70" width="16" height="20" rx="4" fill="#b2744d"/>
-                <path d="M49 88l11 13 11-13z" fill="#f3efe9"/>
-                <g class="head">
-                  <ellipse cx="38" cy="56" rx="4" ry="6" fill="#bf8159"/><ellipse cx="82" cy="56" rx="4" ry="6" fill="#bf8159"/>
-                  <ellipse cx="60" cy="53" rx="23" ry="27" fill="#c98b62"/>
-                  <path d="M36 52c-3-22 9-34 25-34 17 0 28 12 24 34-2-9-7-15-13-16-9 7-22 8-36 16z" fill="#231c17"/>
-                  <path d="M46 46q5-3 10 0M64 46q5-3 10 0" stroke="#231c17" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                  <g class="look"><g class="eyes"><ellipse cx="51" cy="54" rx="2.6" ry="3.2" fill="#1a1410"/><ellipse cx="69" cy="54" rx="2.6" ry="3.2" fill="#1a1410"/></g></g>
-                  <path d="M60 57q-2.5 6 1 7" stroke="#a5683f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                  <ellipse class="mouth" cx="60" cy="70" rx="6" ry="1.7" fill="#7a2f22"/>
-                </g>
-              </g>
-            </svg>
-            <p class="avcap" id="avCap" aria-live="polite"></p>
-          </div>
-          <div>
-            <p class="opener" id="ivOpener" hidden></p>
-            <div><span class="badge" id="ivFollow" hidden>Follow-up</span> <span class="pill" id="ivTopic" hidden></span></div>
-            <p class="ivq" id="ivQ" aria-live="polite"></p>
-          </div>
-        </div>
+        <div class="bar" style="margin-bottom:16px"><i id="ivBar"></i></div>
+        <p class="opener" id="ivOpener" hidden></p>
+        <div><span class="badge" id="ivFollow" hidden>Follow-up</span> <span class="pill" id="ivTopic" hidden></span></div>
+        <p class="ivq" id="ivQ" aria-live="polite"></p>
         <div class="vbar">
           <button class="btn sm alt" type="button" id="vVoice" hidden></button>
           <button class="btn sm alt" type="button" id="vReplay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Hear it again</button>
@@ -407,16 +398,15 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
         <p class="hint" id="ivBusy" hidden style="margin-top:12px"><span class="wait"><i></i><i></i><i></i></span> The interviewer is reading your answer…</p>
         <p class="err" id="ivRunErr" hidden></p>
       </div>
-      <div class="panel last" id="ivLast" hidden>
-        <h3>On your last answer</h3>
-        <div class="fb" id="ivLastFb"></div>
-      </div>
     </div>
-    <aside class="panel">
-      <h2>This session so far</h2>
-      <p class="sub">Your answers and quick notes. Scores and stronger answers arrive when you finish.</p>
+    <div class="panel" id="ivLast" hidden>
+      <h3>On your last answer</h3>
+      <div class="fb" id="ivLastFb"></div>
+    </div>
+    <details class="panel sofar" id="ivSofar" hidden>
+      <summary>This session so far</summary>
       <div class="log" id="ivLog"></div>
-    </aside>
+    </details>
   </div>
 
   <div id="ivReview" hidden>
@@ -439,7 +429,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head">
     <div>
       <h1 id="fbTitle">Your progress</h1>
-      <p id="fbLead">Every finished mock interview is scored on clarity, depth, accuracy and structure. This page tracks those scores over time and the topics that keep tripping you up.</p>
+      <p>Every finished mock interview is scored on clarity, depth, accuracy and structure. This page tracks those scores over time and the topics that keep tripping you up.</p>
     </div>
   </div>
   <div class="panel" id="fbPend" hidden></div>
@@ -450,7 +440,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   </div>
   <div id="fbMain" hidden>
     <div class="panel">
-      <div class="chips" id="fbType" aria-label="Filter by interview type"></div>
+      <div class="chips" id="fbType" role="group" aria-label="Filter by interview type"></div>
       <div class="stats" id="fbStats" style="margin-top:16px"></div>
       <div class="chart"><svg class="trend" id="fbChart" role="img" aria-label="Session score over time"></svg><div class="tip" id="fbTip" hidden></div></div>
       <p class="hint" id="fbChartNote"></p>
@@ -502,12 +492,12 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
       <div class="panel" id="lnEmpty">
         <h2>Pick a topic to start</h2>
         <p class="sub">Claude writes a lesson for your target role at the level you choose: the idea in plain words, a worked example, common mistakes, how an interviewer asks about it, and three quick check questions.</p>
-        <ol class="steps"><li><span>1</span><div>Pick a topic on the left, or type one.</div></li><li><span>2</span><div>Read the lesson, or have it read to you.</div></li><li><span>3</span><div>Answer the quick check.</div></li><li><span>4</span><div>Teach it back and get graded on how well you explain it.</div></li></ol>
+        <ol class="steps"><li><span>1</span><div>Pick a topic from the list, or type one.</div></li><li><span>2</span><div>Read the lesson, or have it read to you.</div></li><li><span>3</span><div>Answer the quick check.</div></li><li><span>4</span><div>Teach it back and get graded on how well you explain it.</div></li></ol>
       </div>
       <div class="panel" id="lnPanel" hidden>
         <p class="ivmeta" id="lnMeta"></p>
         <h2 id="lnH" class="lnh"></h2>
-        <div class="field" style="margin-top:14px"><label>Level</label><div class="chips" id="lnLevel"></div><p class="hint" id="lnLevelHint" style="margin-top:8px"></p></div>
+        <div class="field" style="margin-top:14px"><span class="lab" id="lnLevel-l">Level</span><div class="chips" id="lnLevel" role="group" aria-labelledby="lnLevel-l"></div><p class="hint" id="lnLevelHint" style="margin-top:8px"></p></div>
         <div class="actions">
           <button class="btn brick" type="button" id="lnGo">Build lesson</button>
           <button class="btn alt" type="button" id="lnListen" hidden></button>
@@ -522,7 +512,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
 </section>
 
 <section id="v-teach" hidden>
-  <div class="head">
+  <div class="head" id="tcHead">
     <div>
       <h1 id="tcTitle">Teach it back</h1>
       <p id="tcLead">Explain a topic in your own words, by voice or typing. Your listener asks about whatever was unclear, then Claude grades the explanation and shows what you missed. If you can teach it, you can answer it in an interview.</p>
@@ -531,10 +521,10 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div id="tcSetup" class="iv">
     <div class="panel">
       <h2>Pick what to teach</h2>
-      <p class="sub" id="tcCtx">Topics come from your interviews, your profile and the lessons you studied.</p>
-      <div class="field"><label>Topic</label><div class="chips" id="tcTopics"></div></div>
+      <p class="sub">Topics come from your interviews, your profile and the lessons you studied.</p>
+      <div class="field"><span class="lab" id="tcTopics-l">Topic</span><div class="chips" id="tcTopics" role="group" aria-labelledby="tcTopics-l"></div></div>
       <div class="field"><label for="tcCustom">Or type a topic</label><input type="text" id="tcCustom" placeholder="e.g. How HTTPS works"></div>
-      <div class="field"><label>Who you are teaching</label><div class="chips" id="tcAud"></div><p class="hint" id="tcAudHint" style="margin-top:8px"></p></div>
+      <div class="field"><span class="lab" id="tcAud-l">Who you are teaching</span><div class="chips" id="tcAud" role="group" aria-labelledby="tcAud-l"></div><p class="hint" id="tcAudHint" style="margin-top:8px"></p></div>
       <div class="actions">
         <button class="btn brick" type="button" id="tcStart">Start teaching</button>
         <span class="hint" id="tcStartHint"></span>
@@ -548,36 +538,30 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     </aside>
   </div>
 
-  <div id="tcRun" class="iv" hidden>
-    <div class="panel">
-      <div class="ivmeta"><span id="tcMeta"></span></div>
-      <div class="stage">
-        <div class="avwrap">
-          <svg class="av" id="tav" viewBox="0 0 120 120" role="img" aria-label="Your listener">
-            <defs><clipPath id="tavc"><circle cx="60" cy="60" r="60"/></clipPath></defs>
-            <circle cx="60" cy="60" r="60" fill="var(--ok)"/>
-            <g clip-path="url(#tavc)">
-              <path d="M14 122c4-24 22-35 46-35s42 11 46 35z" fill="#e9b949"/>
-              <rect x="52" y="70" width="16" height="20" rx="4" fill="#8d5a3b"/>
-              <g class="head">
-                <ellipse cx="38" cy="56" rx="4" ry="6" fill="#94603f"/><ellipse cx="82" cy="56" rx="4" ry="6" fill="#94603f"/>
-                <ellipse cx="60" cy="53" rx="23" ry="27" fill="#a56c48"/>
-                <path d="M35 54c-4-24 10-36 26-36 17 0 29 13 24 36-3-10-6-15-10-18-6 4-14 4-22 2-7 3-13 9-18 16z" fill="#3b2a1e"/>
-                <path d="M46 44q5-4 10-1M64 43q5-3 10 1" stroke="#3b2a1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <g class="look"><g class="eyes"><ellipse cx="51" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/><ellipse cx="69" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/></g></g>
-                <circle cx="51" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><circle cx="69" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><path d="M58 54h4" stroke="#1d1a17" stroke-width="1.6"/>
-                <path d="M60 58q-2 5 1 6" stroke="#7d4c2f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
-                <ellipse class="mouth" cx="60" cy="71" rx="5" ry="1.8" fill="#6b2a1f"/>
-              </g>
-            </g>
-          </svg>
-          <p class="avcap" id="tavCap" aria-live="polite"></p>
-        </div>
-        <div>
-          <p class="who" id="tcWho"></p>
-          <p class="ivq" id="tcQ" aria-live="polite"></p>
-        </div>
+  <div id="tcRun" hidden>
+    <div class="panel call">
+      <div class="tile sam">
+        <svg class="av" id="tav" viewBox="8 9 104 111" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Your listener">
+          <path d="M14 122c4-24 22-35 46-35s42 11 46 35z" fill="#e9b949"/>
+          <path d="M48 87q12 18 24 0l3 1.500q-15 23-30 0z" fill="#cf9c2c"/>
+          <path d="M52 72h16v17q-8 8-16 0z" fill="#8d5a3b"/>
+          <g class="head">
+            <path d="M52 76q8 7 16 0v4q-8 6-16 0z" fill="#74472d"/>
+            <ellipse cx="38" cy="56" rx="4" ry="6" fill="#94603f"/><ellipse cx="82" cy="56" rx="4" ry="6" fill="#94603f"/>
+            <ellipse cx="60" cy="53" rx="23" ry="27" fill="#a56c48"/>
+            <path d="M35 54c-4-24 10-36 26-36 17 0 29 13 24 36-3-10-6-15-10-18-6 4-14 4-22 2-7 3-13 9-18 16z" fill="#3b2a1e"/>
+            <path d="M46 44q5-4 10-1M64 43q5-3 10 1" stroke="#3b2a1e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <g class="look"><g class="eyes"><ellipse cx="51" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/><ellipse cx="69" cy="54" rx="2.8" ry="3.4" fill="#1a1410"/></g></g>
+            <circle cx="51" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><circle cx="69" cy="54" r="7" fill="none" stroke="#1d1a17" stroke-width="1.6"/><path d="M58 54h4" stroke="#1d1a17" stroke-width="1.6"/>
+            <path d="M60 58q-2 5 1 6" stroke="#7d4c2f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <ellipse class="mouth" cx="60" cy="71" rx="5" ry="1.8" fill="#6b2a1f"/>
+          </g>
+        </svg>
+        <p class="plate"><b id="tcWho">Sam</b><span id="tavCap" aria-live="polite"></span></p>
       </div>
+      <div>
+      <div class="ivmeta"><span id="tcMeta"></span></div>
+      <p class="ivq" id="tcQ" aria-live="polite"></p>
       <div class="vbar">
         <button class="btn sm alt" type="button" id="tVoice" hidden></button>
         <button class="btn sm alt" type="button" id="tReplay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Hear it again</button>
@@ -595,12 +579,13 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
       </div>
       <p class="hint" id="tcBusy" hidden style="margin-top:12px"><span class="wait"><i></i><i></i><i></i></span> <span id="tcBusyText">Thinking about what you said…</span></p>
       <p class="err" id="tcRunErr" hidden></p>
+      <p class="hint" id="tcRunSub" style="margin-top:12px"></p>
+      </div>
     </div>
-    <aside class="panel">
-      <h2>The conversation</h2>
-      <p class="sub" id="tcRunSub"></p>
+    <details class="panel sofar" id="tcSofar" hidden>
+      <summary>The conversation so far</summary>
       <div class="log" id="tcLog"></div>
-    </aside>
+    </details>
   </div>
 
   <div id="tcReview" hidden>
@@ -623,22 +608,30 @@ const blank={name:'',role:'',company:'',years:'',types:['Technical','Behavioral'
 let P={...blank};
 let db=null,docRef=null,sample=null,dirty=false;
 
-const SKILLS=['python','java','javascript','typescript','go','golang','rust','c++','c#','.net','ruby','php','kotlin','swift','scala','sql','nosql','react','angular','vue','next.js','node.js','express','django','flask','fastapi','spring','spring boot','graphql','rest','grpc','microservices','aws','azure','gcp','docker','kubernetes','terraform','ansible','jenkins','ci/cd','github actions','linux','bash','git','postgresql','mysql','mongodb','redis','cassandra','dynamodb','elasticsearch','kafka','rabbitmq','spark','hadoop','airflow','snowflake','databricks','etl','data modeling','pandas','numpy','tensorflow','pytorch','scikit-learn','machine learning','deep learning','nlp','llm','computer vision','statistics','a/b testing','tableau','power bi','excel','html','css','tailwind','redux','jest','cypress','selenium','unit testing','tdd','system design','distributed systems','scalability','caching','load balancing','security','oauth','networking','agile','scrum','jira','product management','stakeholder management','leadership','mentoring','communication','figma','ux','android','ios','flutter','react native','salesforce','sap','servicenow','observability','prometheus','grafana','datadog','splunk','serverless','lambda','api design','oop','design patterns','data structures','algorithms'];
-const norm=t=>' '+String(t||'').toLowerCase().replace(/[^a-z0-9+#./ ]+/g,' ').replace(/\s+/g,' ')+' ';
-const has=(t,k)=>{const n=k.replace(/[.+#/]/g,m=>'\\'+m);return new RegExp('(^|[^a-z0-9])'+n+'([^a-z0-9]|$)').test(t)};
+const SKILLS=['python','java','javascript','typescript','go','rust','c++','c#','.net','ruby','php','kotlin','swift','scala','sql','nosql','react','angular','vue','next.js','node.js','express','django','flask','fastapi','spring','spring boot','graphql','rest','grpc','microservices','aws','azure','gcp','docker','kubernetes','terraform','ansible','jenkins','ci/cd','github actions','linux','bash','git','postgresql','mysql','mongodb','redis','cassandra','dynamodb','elasticsearch','kafka','rabbitmq','spark','hadoop','airflow','snowflake','databricks','etl','data modeling','pandas','numpy','tensorflow','pytorch','scikit-learn','machine learning','deep learning','nlp','llm','computer vision','statistics','a/b testing','tableau','power bi','excel','html','css','tailwind','redux','jest','cypress','selenium','unit testing','tdd','system design','distributed systems','scalability','caching','load balancing','security','oauth','networking','agile','scrum','jira','product management','stakeholder management','leadership','mentoring','communication','figma','ux','android','ios','flutter','react native','salesforce','sap','servicenow','observability','prometheus','grafana','datadog','splunk','serverless','lambda','api design','oop','design patterns','data structures','algorithms'];
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const norm=t=>' '+String(t||'').toLowerCase().replace(/[^a-z0-9+#./]+/g,' ')+' ';
+/* skills that are also everyday words: only count them when written as a name */
+const NAMED={go:/(^|\W)(Go|GO|[Gg]olang)(?![\w]|[ -]to\b)/,rest:/\bREST\b|\b[Rr][Ee][Ss][Tt]ful\b/,express:/\bExpress\b|\bexpress\.?js\b/,spring:/\bSpring\b(?! ?(Boot|semester|term|\d))/,excel:/\bExcel\b/};
+const skillRe=Object.fromEntries(SKILLS.map(k=>[k,new RegExp('(^|[^a-z0-9])'+norm(k).trim().replace(/[.+#/]/g,m=>'\\'+m)+'([^a-z0-9]|$)')]));
+const skillsIn=t=>{const n=norm(t);return new Set(SKILLS.filter(k=>NAMED[k]?NAMED[k].test(t):skillRe[k].test(n)))};
+const words=t=>t.trim()?t.trim().split(/\s+/).length:0;
+const when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
 
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
 function setSync(state,text){$('#syncDot').className='dot '+(state||'');$('#syncText').textContent=text}
 
-function chips(el,opts,isMulti){
-  el.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('');
-  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
-    if(isMulti){const s=new Set(P.types);s.has(v)?s.delete(v):s.add(v);P.types=[...s]}else P.difficulty=v;
-    paintChips();markDirty()};
+/* one row of choice buttons; opts are values or [value,label] pairs. Buttons are reused so keyboard focus stays put. */
+function chipRow(el,opts,on,pick){
+  opts=opts.map(o=>Array.isArray(o)?o.map(String):[String(o),String(o)]);
+  const sig=JSON.stringify(opts);
+  if(el._sig!==sig){el._sig=sig;el.innerHTML=opts.map(([v,l])=>`<button type="button" class="chip" data-v="${esc(v)}">${esc(l)}</button>`).join('')}
+  el.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',!!on(b.dataset.v)));
+  el.onclick=e=>{const b=e.target.closest('.chip');if(b)pick(b.dataset.v)};
 }
 function paintChips(){
-  document.querySelectorAll('#types .chip').forEach(b=>b.setAttribute('aria-pressed',P.types.includes(b.dataset.v)));
-  document.querySelectorAll('#diff .chip').forEach(b=>b.setAttribute('aria-pressed',P.difficulty===b.dataset.v));
+  chipRow($('#types'),TYPES,v=>P.types.includes(v),v=>{P.types=P.types.includes(v)?P.types.filter(x=>x!==v):[...P.types,v];paintChips();markDirty()});
+  chipRow($('#diff'),DIFFS,v=>P.difficulty===v,v=>{P.difficulty=v;paintChips();markDirty()});
 }
 const F=['name','role','company','years','resume','jd'];
 function fill(){F.forEach(k=>$('#f-'+k).value=P[k]||'');paintChips();
@@ -649,15 +642,10 @@ function read(){F.forEach(k=>P[k]=$('#f-'+k).value.trim()?$('#f-'+k).value:'')}
 function markDirty(){dirty=true;read();try{localStorage.setItem(LS+'-draft',JSON.stringify(P))}catch(e){}render()}
 
 function match(){
-  const r=norm(P.resume),j=norm(P.jd);
   if(!P.resume.trim()||!P.jd.trim())return null;
-  const want=SKILLS.filter(k=>has(j,k)),hit=want.filter(k=>has(r,k)),miss=want.filter(k=>!has(r,k));
-  const extra=SKILLS.filter(k=>has(r,k)&&!has(j,k));
+  const r=skillsIn(P.resume),want=[...skillsIn(P.jd)],hit=want.filter(k=>r.has(k)),miss=want.filter(k=>!r.has(k));
+  const extra=[...r].filter(k=>!want.includes(k));
   return{want,hit,miss,extra,pct:want.length?Math.round(hit.length/want.length*100):0};
-}
-function kv(el){
-  const rows=[['Name',P.name],['Target role',P.role],['Company',P.company],['Experience',P.years],['Practising',P.types.join(', ')],['Difficulty',P.difficulty],['Resume',P.resume?Math.round(P.resume.split(/\s+/).length)+' words':''],['Job description',P.jd?Math.round(P.jd.split(/\s+/).length)+' words':'']];
-  el.innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b||'Not set')}</dd>`).join('');
 }
 function render(){
   $('#hello').textContent=P.name?`${P.name.split(' ')[0]}, your interview profile`:'Set up your interview profile';
@@ -671,7 +659,6 @@ function render(){
     $('#mMiss').innerHTML=m.miss.map(k=>`<span class="pill miss">${esc(k)}</span>`).join('')||'<span class="hint">No gaps found</span>';
     $('#mOnly').textContent=m.extra.length?'Also on your resume: '+m.extra.slice(0,10).join(', '):'';
   }
-  kv($('#summary'));
   $('#aiBtn').disabled=!sample||!P.resume.trim()||!P.role.trim();
   $('#savedAt').textContent=dirty?'Unsaved changes':(P.updatedAt?'Saved '+new Date(P.updatedAt).toLocaleString():'');
   renderBrief();
@@ -727,10 +714,11 @@ async function save(){
   else toast('Profile saved on this device');
   render();
 }
+async function claudeReady(){for(let i=0;i<25&&!window.claude?.use;i++)await new Promise(r=>setTimeout(r,200));return window.claude}
 async function connect(){
   const timer=setTimeout(()=>{if(!docRef)setSync('warn','Saved on this device only')},10000);
   try{
-    let c=window.claude;for(let i=0;i<25&&!c?.use;i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
+    const c=await claudeReady();
     if(!c?.use){setSync('warn','Saved on this device only');return}
     const [d,u,s]=await Promise.all([c.use('db'),c.use('user'),c.use('sample')]);
     sample=s;render();
@@ -769,7 +757,7 @@ ${(P.jd||'Not given. Assume a typical posting for the target role.').slice(0,800
   try{const v=await sample.json(prompt,{modelTier:'default'});
     P.brief={summary:String(v.summary||''),strengths:[].concat(v.strengths||[]).map(String),gaps:[].concat(v.gaps||[]).map(String),topics:[].concat(v.topics||[]).map(String),at:Date.now()};
     await save();
-  }catch(e){const er=$('#aiErr');er.hidden=false;er.textContent=e?.code==='rate_limited'?'You have hit your Claude usage limit for now. Try again later.':e?.code==='not_granted'?'Claude access was not allowed for this app.':'Claude could not make a brief this time. Try again in a moment.'}
+  }catch(e){const er=$('#aiErr');er.hidden=false;er.textContent=aiErr(e)}
   btn.textContent='Refresh my readiness brief';render();
 }
 
@@ -778,7 +766,7 @@ const MAXF={Basic:1,Intermediate:1,Hard:2};
 const LENS=[3,5,8];
 const TG={'Technical':'Concepts, tools and hands-on experience named in the resume and the job: how things work, how the candidate used them, debugging and quality.','Behavioral':'Past situations. Ask for specific stories (situation, task, action, result) about ownership, conflict, failure, impact and teamwork, tied to roles on the resume.','System design':'Design problems close to the job. Cover requirements, APIs, data model, scaling and trade-offs; later questions can go deeper on the same system.','Coding':'Problem-solving answered in text: the candidate explains the approach, writes short code or pseudocode, and states complexity and edge cases. Each problem should fit in about ten minutes of typing.','HR and culture fit':'Motivation, why this role and company, working style, career goals, handling feedback, expectations.'};
 const LG={Basic:'fundamentals, definitions and walking through the candidate\'s own projects',Intermediate:'trade-offs, scenarios and why or how-would-you questions',Hard:'deep dives, edge cases, failure modes, scale and senior judgment'};
-const LSS='ips-sessions-v1';
+const LSS='ips-sessions-v1',LSY='ips-synced-v1';
 let IV={type:'',level:'',len:5,focus:''};
 let SS={},cur=null,ivMode='setup',sessCol=null,busy=false,qStart=Date.now(),qKey='';
 const wq={};
@@ -797,18 +785,20 @@ function initSessions(ref){
     snap.docs.forEach(d=>{seen.add(d.id);const v=d.data();if(!v||!Array.isArray(v.plan))return;
       if(d.id===cur&&ivMode==='run')return;
       const mine=SS[d.id];if(!mine||(v.updatedAt||0)>(mine.updatedAt||0))SS[d.id]=JSON.parse(JSON.stringify(v))});
-    if(!snap.metadata.fromCache&&snap.size<60)sorted().forEach(x=>{if(!seen.has(x.id))persist(x)});
+    if(!snap.metadata.fromCache&&snap.size<60){
+      /* missing from the account: upload it if it never got there, drop it if it was deleted on another device */
+      let was=[];try{was=JSON.parse(localStorage.getItem(LSY)||'[]')}catch(e){}
+      sorted().forEach(x=>{if(seen.has(x.id)||(x.id===cur&&ivMode==='run'))return;if(was.includes(x.id))delete SS[x.id];else persist(x)});
+      try{localStorage.setItem(LSY,JSON.stringify([...seen]))}catch(e){}
+    }
     lsSave();if(!snap.metadata.fromCache)syncWeak();else WEAK=weakAgg();if(ivMode!=='run')ivRender();fbRender();
   },()=>{});
 }
 
-function chipRow(el,opts,get,set){
-  el.innerHTML=opts.map(o=>`<button type="button" class="chip" data-v="${esc(o)}" aria-pressed="${String(get())===String(o)}">${esc(o)}</button>`).join('');
-  el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;set(b.dataset.v);ivRender()};
-}
 function ivRender(){
   if($('#v-interview').hidden)return;
   if(ivMode!=='setup'&&!SS[cur])ivMode='setup';
+  $('#ivHead').classList.toggle('sr',ivMode==='run');$('#ivLead').hidden=ivMode!=='setup';
   $('#ivSetup').hidden=ivMode!=='setup';$('#ivRun').hidden=ivMode!=='run';$('#ivReview').hidden=ivMode!=='review';
   if(ivMode==='setup'){renderSetup();renderHist()}
   else if(ivMode==='run')renderRun();
@@ -817,11 +807,11 @@ function ivRender(){
 function renderSetup(){
   if(!IV.type)IV.type=P.types[0]||'Technical';
   if(!IV.level)IV.level=P.difficulty||'Basic';
-  chipRow($('#ivType'),TYPES,()=>IV.type,v=>IV.type=v);
-  chipRow($('#ivLevel'),DIFFS,()=>IV.level,v=>IV.level=v);
-  chipRow($('#ivLen'),LENS,()=>IV.len,v=>IV.len=+v);
+  chipRow($('#ivType'),TYPES,v=>v===String(IV.type),v=>{IV.type=v;renderSetup()});
+  chipRow($('#ivLevel'),DIFFS,v=>v===String(IV.level),v=>{IV.level=v;renderSetup()});
+  chipRow($('#ivLen'),LENS,v=>v===String(IV.len),v=>{IV.len=+v;renderSetup()});
   $('#ivLevelHint').textContent=IV.level+' asks about '+LG[IV.level]+'. Up to '+MAXF[IV.level]+' follow-up'+(MAXF[IV.level]>1?'s':'')+' per question.';
-  const role=P.role.trim(),rw=P.resume.trim()?P.resume.trim().split(/\s+/).length:0,jw=P.jd.trim()?P.jd.trim().split(/\s+/).length:0;
+  const role=P.role.trim(),rw=words(P.resume),jw=words(P.jd);
   $('#ivNeed').hidden=!!role;
   $('#ivCtx').textContent=role?`For ${role}${P.company?' at '+P.company:''}. Questions use ${rw?'your resume ('+rw+' words)':'no resume yet'} and ${jw?'the job description ('+jw+' words)':'a typical posting for the role'}.`:'Your profile shapes every question.';
   const b=$('#ivStart');b.disabled=busy||!sample||!role;
@@ -831,7 +821,7 @@ function renderHist(){
   const list=sorted();$('#ivHistEmpty').hidden=list.length>0;
   $('#ivHist').innerHTML=list.map(x=>{const ans=x.turns.filter(t=>t.kind==='main'&&!t.skipped).length;
     const st=x.status==='active'?'In progress':x.status==='ended'?'Finished early':'Complete';
-    return `<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${ans} of ${x.n} answered · ${st}</small></div>
+    return `<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))} · ${ans} of ${x.n} answered · ${st}</small></div>
       ${x.status==='active'?`<button class="btn sm" data-act="cont" data-id="${esc(x.id)}">Continue</button>`:''}
       <button class="btn sm alt" data-act="view" data-id="${esc(x.id)}">Review</button>
       <button class="btn sm alt" data-act="del" data-id="${esc(x.id)}">Delete</button></li>`}).join('');
@@ -843,7 +833,7 @@ function turnHtml(t){return `<div class="turn"><p class="who">Interviewer${t.kin
 function renderRun(){
   const x=SS[cur],p=x.pending;if(!p){ivMode='review';return renderReview()}
   const key=x.id+':'+x.turns.length;
-  if(key!==qKey){qKey=key;qStart=Date.now();let d='';try{d=localStorage.getItem('ips-draft-'+key)||''}catch(e){}$('#ivA').value=d;$('#vPartial').textContent='';sayQ(x)}
+  if(key!==qKey){qKey=key;qStart=Date.now();let d='';try{d=localStorage.getItem('ips-draft-'+key)||''}catch(e){}$('#ivA').value=d;$('#vPartial').textContent='';window.scrollTo(0,0);sayQ(x)}
   $('#ivA').classList.toggle('mono',x.type==='Coding');
   $('#ivMeta').innerHTML=`<b>${esc(x.type)}</b><span>${esc(x.level)}</span><span>Question ${p.qi+1} of ${x.n}</span>`;
   $('#ivBar').style.width=Math.round(p.qi/x.n*100)+'%';
@@ -853,8 +843,7 @@ function renderRun(){
   $('#ivQ').textContent=p.q;
   const last=x.turns[x.turns.length-1];
   $('#ivLast').hidden=!(last&&(last.good||last.fix));if(last)$('#ivLastFb').innerHTML=fbHtml(last);
-  $('#ivLog').innerHTML=x.turns.length?x.turns.map(turnHtml).join(''):'<div class="empty">Your answers will collect here.</div>';
-  $('#ivLog').scrollTop=1e6;
+  $('#ivSofar').hidden=!x.turns.length;$('#ivLog').innerHTML=x.turns.map(turnHtml).join('');
   ['#ivSend','#ivSkip','#ivPause','#ivEnd'].forEach(s=>$(s).disabled=busy);$('#ivA').readOnly=busy;
   $('#ivBusy').hidden=!busy;vRender();
 }
@@ -863,7 +852,7 @@ function renderReview(){
   const main=x.turns.filter(t=>t.kind==='main'),ans=main.filter(t=>!t.skipped).length,fol=x.turns.filter(t=>t.kind==='follow').length;
   const secs=x.turns.reduce((a,t)=>a+(t.secs||0),0);
   $('#rvTitle').textContent=`${x.type} interview · ${x.level}`;
-  $('#rvSub').textContent=`${x.role||'Role not set'}${x.company?' at '+x.company:''} · ${new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}${x.focus?' · Focus: '+x.focus:''}`;
+  $('#rvSub').textContent=`${x.role||'Role not set'}${x.company?' at '+x.company:''} · ${when(x.startedAt)}${x.focus?' · Focus: '+x.focus:''}`;
   $('#rvStats').innerHTML=[[ans+' of '+x.n,'questions answered'],[fol,'follow-ups asked'],[main.length-ans,'skipped'],[fmt(secs),'time answering']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
   $('#rvCont').hidden=x.status!=='active';
   $('#rvReport').innerHTML=repHtml(x);
@@ -971,13 +960,13 @@ function fbRender(){
   const pend=done.filter(x=>!x.report&&groupsOf(x).some(g=>g.ts.some(t=>!t.skipped)));
   $('#fbPend').hidden=!pend.length;
   $('#fbPend').innerHTML=`<h2>${pend.length} finished session${pend.length>1?'s':''} not scored yet</h2><p class="sub">Score ${pend.length>1?'them':'it'} to add to your progress. Each one is a single Claude request on your plan.</p>
-    <ul class="hist">${pend.slice(0,6).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}${scoreErr[x.id]?' · '+esc(scoreErr[x.id]):''}</small></div>
+    <ul class="hist">${pend.slice(0,6).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))}${scoreErr[x.id]?' · '+esc(scoreErr[x.id]):''}</small></div>
     <button class="btn sm brick" data-score="${esc(x.id)}" ${!sample||scoring[x.id]?'disabled':''}>${scoring[x.id]?'Scoring…':'Score it'}</button></li>`).join('')}</ul>`;
   $('#fbEmpty').hidden=scored.length>0;$('#fbMain').hidden=!scored.length;
   if(!scored.length){$('#fbTitle').textContent='Your progress';return}
   const types=[...new Set(scored.map(x=>x.type))];if(FB.type!=='All'&&!types.includes(FB.type))FB.type='All';
   $('#fbType').hidden=types.length<2;
-  $('#fbType').innerHTML=['All',...types].map(t=>`<button type="button" class="chip" data-v="${esc(t)}" aria-pressed="${FB.type===t}">${esc(t==='All'?'All types':t)}</button>`).join('');
+  chipRow($('#fbType'),[['All','All types'],...types],v=>v===FB.type,v=>{FB.type=v;fbRender()});
   const S=fbS=FB.type==='All'?scored:scored.filter(x=>x.type===FB.type);
   const ov=S.map(x=>x.report.overall),avg=Math.round(ov.reduce((a,b)=>a+b,0)/ov.length),last=ov[ov.length-1],first=ov[0],d=last-first;
   $('#fbTitle').textContent=S.length<2?`First scored session: ${last} out of 100`:d>0?`Your latest score is ${last}, up ${d} from your first`:d<0?`Your latest score is ${last}, down ${-d} from your first`:`Your latest score is ${last}, level with your first`;
@@ -997,7 +986,7 @@ function fbRender(){
   $('#fbWeakEmpty').hidden=W.length>0;
   $('#fbWeak').innerHTML=W.slice(0,10).map(w=>`<li><div><b>${esc(w.topic)}</b><small>${w.count>1?'Flagged in '+w.count+' sessions':'Flagged once'} · last ${esc(sdate(w.lastAt))} · ${esc(w.type)}${w.why?' · '+esc(w.why):''}</small></div>
     <button class="btn sm alt" data-learn="${esc(w.topic)}">Learn</button><button class="btn sm alt" data-teach="${esc(w.topic)}">Teach it</button><button class="btn sm alt" data-practise="${esc(w.topic)}">Practise this</button></li>`).join('');
-  $('#fbList').innerHTML=S.slice().reverse().slice(0,15).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(new Date(x.startedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${x.report.answered??''} of ${x.n} answered${x.report.improve[0]?' · Next: '+esc(x.report.improve[0]):''}</small></div>
+  $('#fbList').innerHTML=S.slice().reverse().slice(0,15).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))} · ${x.report.answered??''} of ${x.n} answered${x.report.improve[0]?' · Next: '+esc(x.report.improve[0]):''}</small></div>
     <span class="pts">${+x.report.overall}</span><button class="btn sm alt" data-open="${esc(x.id)}">Open report</button></li>`).join('');
 }
 function drawTrend(){
@@ -1022,7 +1011,6 @@ function trendHover(e){
   tip.style.left=c.getAttribute('cx')+'px';tip.style.top=c.getAttribute('cy')+'px';tip.hidden=false;
 }
 function fbBoot(){
-  $('#fbType').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;FB.type=b.dataset.v;fbRender()};
   const svg=$('#fbChart');svg.addEventListener('pointermove',trendHover);svg.addEventListener('pointerdown',trendHover);
   svg.addEventListener('pointerleave',()=>{$('#fbTip').hidden=true;svg.querySelectorAll('.pt').forEach(c=>c.classList.remove('on'))});
   const fbRO=new ResizeObserver(()=>drawTrend());fbRO.observe(svg);
@@ -1038,8 +1026,10 @@ function fbBoot(){
 }
 
 function aiErr(e){return e?.code==='rate_limited'?'You have hit your Claude usage limit for now. Your progress is saved; continue later.':e?.code==='not_granted'?'Claude access was not allowed for this app.':'Claude did not answer this time. Try again in a moment.'}
+/* on touch screens focusing would open the keyboard over the interviewer */
+function focusBox(s){if(!TOUCH)$(s).focus({preventScroll:true})}
 async function ivStart(){
-  if(busy||!sample)return;read();
+  if(busy||!sample)return;read();tts?.prime?.();
   IV.focus=$('#ivFocus').value.trim();
   const {type,level,len,focus}=IV;
   const avoid=sorted().filter(x=>x.type===type).slice(0,3).flatMap(x=>x.plan.map(q=>q.q)).slice(0,20);
@@ -1062,7 +1052,7 @@ ${(P.jd||'Not given. Assume a typical posting for the role.').slice(0,8000)}`;
     if(!qs.length)throw new Error('no questions');
     const x={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,level,n:qs.length,focus,role:P.role,company:P.company,
       startedAt:Date.now(),status:'active',opener:String(v.opener||''),plan:qs,turns:[],pending:{qi:0,kind:'main',q:qs[0].q}};
-    busy=false;persist(x);cur=x.id;ivMode='run';ivRender();$('#ivA').focus();
+    busy=false;persist(x);cur=x.id;ivMode='run';ivRender();focusBox('#ivA');
   }catch(e){busy=false;$('#ivErr').hidden=false;$('#ivErr').textContent=aiErr(e)}
   b.textContent='Start interview';if(ivMode==='setup')renderSetup();
 }
@@ -1083,10 +1073,11 @@ Return ONLY JSON: {"good":"...","fix":"...","followUp":"..."}`;
 }
 async function ivAnswer(skip){
   const x=SS[cur];if(busy||!x||!x.pending)return;
-  if(dict&&dict.active()){try{await dict.stop()}catch(e){}}
+  tts?.prime?.();const p=x.pending;
+  if(dict&&dict.active()){try{await dict.stop()}catch(e){}if(busy||x.pending!==p)return}
   hush();
   const a=$('#ivA').value.trim();if(!skip&&!a){toast('Type an answer, or press Skip');return}
-  const p=x.pending,t={qi:p.qi,kind:p.kind,q:p.q,a:skip?'':a,skipped:!!skip,secs:Math.round((Date.now()-qStart)/1000),at:Date.now(),good:'',fix:''};
+  const t={qi:p.qi,kind:p.kind,q:p.q,a:skip?'':a,skipped:!!skip,secs:Math.round((Date.now()-qStart)/1000),at:Date.now(),good:'',fix:''};
   x.turns.push(t);$('#ivRunErr').hidden=true;
   let follow='';
   if(!skip&&sample){busy=true;renderRunBusy();
@@ -1100,12 +1091,12 @@ async function ivAnswer(skip){
   try{localStorage.removeItem('ips-draft-'+qKey)}catch(e){}
   persist(x);
   if(x.status==='done'){ivMode='review';toast('Interview complete. Scoring your answers…')}
-  ivRender();if(ivMode==='run')$('#ivA').focus();
+  ivRender();if(ivMode==='run')focusBox('#ivA');
   if(x.status==='done')scoreSession(x.id);
 }
 function renderRunBusy(){avSet();['#ivSend','#ivSkip','#ivPause','#ivEnd'].forEach(s=>$(s).disabled=true);$('#ivA').readOnly=true;$('#ivBusy').hidden=false}
-function twoTap(btn,label,fn){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn()}
-  else{btn.dataset.sure=1;btn.textContent='Tap again to confirm';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=label}},3000)}}
+function twoTap(btn,label,fn,ask='Tap again to confirm'){if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=label;fn()}
+  else{btn.dataset.sure=1;btn.textContent=ask;setTimeout(()=>{if(btn.isConnected){delete btn.dataset.sure;btn.textContent=label}},3000)}}
 function ivBoot(hot){
   lsLoad();
   if(hot&&hot.iv){IV={...IV,...hot.iv.IV};cur=hot.iv.cur;ivMode=hot.iv.ivMode||'setup';if(hot.iv.draft&&cur&&SS[cur]){qKey=cur+':'+SS[cur].turns.length;$('#ivA').value=hot.iv.draft}}
@@ -1117,7 +1108,7 @@ function ivBoot(hot){
   vBoot();
   fbBoot();
   $('#ivPause').onclick=()=>{leaveRun();ivMode='setup';cur=null;ivRender();toast('Saved. Continue it from Past sessions.')};
-  $('#ivEnd').onclick=e=>twoTap(e.currentTarget,'Finish now',()=>{const x=SS[cur];if(!x)return;leaveRun();x.status='ended';x.pending=null;x.endedAt=Date.now();persist(x);ivMode='review';ivRender();scoreSession(x.id)});
+  $('#ivEnd').onclick=e=>twoTap(e.currentTarget,'Finish now',()=>{const x=SS[cur];if(!x)return;leaveRun();x.status='ended';x.pending=null;x.endedAt=Date.now();persist(x);ivMode='review';ivRender();scoreSession(x.id)},$('#ivA').value.trim()?'Drop unsent answer and finish?':undefined);
   $('#rvBack').onclick=()=>{ivMode='setup';cur=null;ivRender()};
   $('#rvCont').onclick=()=>{ivMode='run';ivRender()};
   $('#rvAgain').onclick=()=>{const x=SS[cur];if(x)IV={...IV,type:x.type,level:x.level,len:LENS.includes(x.n)?x.n:IV.len,focus:x.focus||''};$('#ivFocus').value=IV.focus;ivMode='setup';cur=null;ivRender();window.scrollTo(0,0)};
@@ -1224,7 +1215,7 @@ function lnRender(){
   $('#lnTitle').textContent='Learn: '+LN.topic;
   $('#lnMeta').textContent=[LN.src,L?'Lesson at '+L.level+' level, '+sdate(L.at):''].filter(Boolean).join(' · ');
   $('#lnH').textContent=LN.topic;
-  chipRow($('#lnLevel'),DIFFS,()=>LN.level,v=>{LN.level=v;lnRender()});
+  chipRow($('#lnLevel'),DIFFS,v=>v===LN.level,v=>{LN.level=v;lnRender()});
   $('#lnLevelHint').textContent=LN.level+' covers '+LGL[LN.level]+'.';
   const g=$('#lnGo');g.disabled=lnBusy||!sample;
   g.textContent=lnBusy?'Writing your lesson…':!L?'Build lesson':L.level!==LN.level?'Rebuild at '+LN.level:'Rebuild lesson';
@@ -1270,7 +1261,7 @@ function lnSpeak(){
   if(!tts)return;if(ttsWho==='ln'&&tts.active()){hush();return}
   const L=ST[LN.key]?.lesson;if(!L)return;
   const parts=[L.summary,L.why,...L.sections.map(x=>x.h+'. '+x.body),L.example?'An example. '+L.example.title+'. '+L.example.body:''].filter(Boolean).map(x=>({text:x.slice(0,1900),language:'en'}));
-  ttsWho='ln';tts.speak(parts).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}});
+  speak('ln',parts);
 }
 function lnBoot(){
   $('#lnForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#lnCustom').value.trim();if(!v)return;lnOpen({topic:v,src:'Your topic'});$('#lnCustom').value='';window.scrollTo(0,0)});
@@ -1282,7 +1273,7 @@ function lnBoot(){
     const b=e.target.closest('[data-ck]');if(!b)return;const s=ST[LN.key],L=s?.lesson;if(!L)return;
     const i=+b.dataset.ck;L.picked=L.picked||[];if(L.picked[i]!=null)return;L.picked[i]=+b.dataset.op;
     if(L.checks.every((c,k)=>L.picked[k]!=null)){const sc=L.checks.filter((c,k)=>L.picked[k]===c.answer).length;
-      if(!s.check||sc>=s.check.score||s.check.at<L.at)s.check={score:sc,of:L.checks.length,at:Date.now()};s.learnedAt=Date.now()}
+      if(!s.check||sc>=s.check.score||s.check.at<L.at)s.check={score:sc,of:L.checks.length,at:Date.now()}}
     persistSt(s);lnRender()});
 }
 
@@ -1322,6 +1313,7 @@ const tcCur=()=>{const s=ST[TC.key];return[s,s?.teach?.find(x=>x.id===TC.id)]};
 function tcRender(){
   if($('#v-teach').hidden)return;
   const [s,t]=tcCur();if(TC.mode!=='setup'&&!t)TC.mode='setup';
+  $('#tcHead').classList.toggle('sr',TC.mode==='run');$('#tcLead').hidden=TC.mode!=='setup';
   $('#tcSetup').hidden=TC.mode!=='setup';$('#tcRun').hidden=TC.mode!=='run';$('#tcReview').hidden=TC.mode!=='review';
   if(TC.mode==='setup')tcSetupR();else if(TC.mode==='run')tcRunR(s,t);else tcReviewR(s,t);
 }
@@ -1329,15 +1321,16 @@ function tcSetupR(){
   $('#tcTitle').textContent='Teach it back';
   const pool=topicPool().slice(0,16);
   if(TC.pick&&!pool.some(t=>t.key===TC.pick)&&ST[TC.pick])pool.unshift({topic:ST[TC.pick].topic,key:TC.pick});
-  $('#tcTopics').innerHTML=pool.length?pool.map(t=>`<button type="button" class="chip" data-v="${esc(t.key)}" aria-pressed="${TC.pick===t.key&&!$('#tcCustom').value.trim()}">${esc(t.topic)}</button>`).join(''):'<span class="hint">No topics yet. Type one below.</span>';
-  $('#tcAud').innerHTML=AUD.map(([l,n])=>`<button type="button" class="chip" data-v="${l}" aria-pressed="${TC.level===l}">${esc(n)}</button>`).join('');
+  chipRow($('#tcTopics'),pool.map(t=>[t.key,t.topic]),v=>v===TC.pick&&!$('#tcCustom').value.trim(),v=>{TC.pick=v;$('#tcCustom').value='';tcRender()});
+  if(!pool.length)$('#tcTopics').innerHTML='<span class="hint">No topics yet. Type one below.</span>';
+  chipRow($('#tcAud'),AUD.map(([l,n])=>[l,n]),v=>v===TC.level,v=>{TC.level=v;tcRender()});
   $('#tcAudHint').textContent=audOf(TC.level)[2]+' Up to '+TMAX[TC.level]+' questions back to you.';
   const ok=!!(TC.pick||$('#tcCustom').value.trim());
   $('#tcStart').disabled=tBusy||!sample||!ok;
   $('#tcStartHint').textContent=!sample?'Open MockMentor inside Claude to teach. It uses your own Claude plan.':!ok?'Pick or type a topic.':'';
   const all=Object.values(ST).flatMap(s=>(s.teach||[]).map(t=>({s,t}))).sort((a,b)=>(b.t.at||0)-(a.t.at||0)).slice(0,15);
   $('#tcHistEmpty').hidden=all.length>0;
-  $('#tcHist').innerHTML=all.map(({s,t})=>`<li><div><b>${esc(s.topic)}</b><small>${esc(audOf(t.level)[1])} · ${esc(new Date(t.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))} · ${t.status==='active'?'In progress':t.grade?'Graded':'Not graded'}</small></div>
+  $('#tcHist').innerHTML=all.map(({s,t})=>`<li><div><b>${esc(s.topic)}</b><small>${esc(audOf(t.level)[1])} · ${esc(when(t.at))} · ${t.status==='active'?'In progress':t.grade?'Graded':'Not graded'}</small></div>
     ${t.grade?`<span class="pts">${+t.grade.overall}</span>`:''}
     <button class="btn sm${t.status==='active'?'':' alt'}" data-tact="${t.status==='active'?'cont':'view'}" data-k="${esc(s.key)}" data-id="${esc(t.id)}">${t.status==='active'?'Continue':'Review'}</button>
     <button class="btn sm alt" data-tact="del" data-k="${esc(s.key)}" data-id="${esc(t.id)}">Delete</button></li>`).join('');
@@ -1345,7 +1338,7 @@ function tcSetupR(){
 const tTurn=x=>`<div class="turn"><p class="who">${x.who==='you'?'You':'Listener'}</p><p class="ans">${esc(x.text)}</p></div>`;
 function tcRunR(s,t){
   const key=t.id+':'+t.turns.length;
-  if(key!==tKey){tKey=key;let d='';try{d=localStorage.getItem('ips-tdraft-'+t.id)||''}catch(e){}$('#tcA').value=d;$('#tPartial').textContent='';if(t.turns.slice(-1)[0]?.who==='student')sayT(t)}
+  if(key!==tKey){tKey=key;let d='';try{d=localStorage.getItem('ips-tdraft-'+t.id)||''}catch(e){}$('#tcA').value=d;$('#tPartial').textContent='';window.scrollTo(0,0);if(t.turns.slice(-1)[0]?.who==='student')sayT(t)}
   const asked=t.turns.filter(x=>x.who==='student').length-1;
   $('#tcTitle').textContent='Teaching: '+s.topic;
   $('#tcMeta').innerHTML=`<b>${esc(s.topic)}</b> <span>to ${esc(audOf(t.level)[1].toLowerCase())}</span> <span>Questions back: ${Math.max(0,asked)} of ${TMAX[t.level]}</span>`;
@@ -1353,7 +1346,7 @@ function tcRunR(s,t){
   $('#tcWho').textContent=t.level==='Hard'?'Interviewer':'Sam';
   $('#tcQ').textContent=last?.text||'';
   $('#tcRunSub').textContent=s.lesson?'Grading checks your explanation against the key points from your lesson.':'Tip: build a lesson on this topic first and grading also checks its key points.';
-  $('#tcLog').innerHTML=t.turns.map(tTurn).join('');$('#tcLog').scrollTop=1e6;
+  $('#tcLog').innerHTML=t.turns.map(tTurn).join('');$('#tcSofar').hidden=t.turns.length<2;
   ['#tcSend','#tcDone','#tcLeave'].forEach(x=>$(x).disabled=tBusy);$('#tcA').readOnly=tBusy;
   $('#tcDone').hidden=!t.turns.some(x=>x.who==='you');
   $('#tcBusy').hidden=!tBusy;
@@ -1378,27 +1371,26 @@ function tcReviewR(s,t){
       ${g.wrong.length?`<h3>Corrections</h3><ul class="list wrongl">${li(g.wrong)}</ul>`:''}
       ${g.better?`<details class="model"><summary>A stronger explanation</summary><p class="ans">${esc(g.better)}</p></details>`:''}</div></div>`+acts;
   }
-  $('#tcTrans').innerHTML=`<h2>The conversation</h2><p class="sub">${esc(audOf(t.level)[1])} · ${esc(new Date(t.at).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</p><div class="log">${t.turns.map(tTurn).join('')}</div>`;
+  $('#tcTrans').innerHTML=`<h2>The conversation</h2><p class="sub">${esc(audOf(t.level)[1])} · ${esc(when(t.at))}</p><div class="log">${t.turns.map(tTurn).join('')}</div>`;
 }
 function sayT(t){
   const x=[...t.turns].reverse().find(y=>y.who==='student');if(!x)return;
-  if(tts&&voiceOn){ttsWho='t';tts.speak([{text:x.text.slice(0,1900),voice:SAM_VOICE,language:'en'}]).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}})}
-  else{const ms=Math.min(9000,x.text.split(/\s+/).length*330);ttsWho='t';fakeTalk=Date.now()+ms;setTimeout(avSet,ms+50)}
-  avSet();
+  say('t',[{text:x.text.slice(0,1900),voice:SAM_VOICE,language:'en'}]);
 }
 function tcStart(){
-  if(tBusy||!sample)return;
+  if(tBusy||!sample)return;tts?.prime?.();
   const custom=$('#tcCustom').value.trim();
   const item=custom?{topic:custom,src:'Your topic'}:(topicPool().find(t=>t.key===TC.pick)||(ST[TC.pick]?{topic:ST[TC.pick].topic}:null));
   if(!item){toast('Pick or type a topic');return}
   const s=stGet(item);
   const t={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),at:Date.now(),level:TC.level,status:'active',turns:[{who:'student',text:OPEN[TC.level](s.topic),at:Date.now()}],grade:null};
   s.teach=[...(s.teach||[]).filter(x=>x.status!=='active'),t].slice(-8);
-  persistSt(s);TC={...TC,mode:'run',key:s.key,id:t.id,pick:s.key,err:''};$('#tcCustom').value='';tcRender();window.scrollTo(0,0);$('#tcA').focus();
+  persistSt(s);TC={...TC,mode:'run',key:s.key,id:t.id,pick:s.key,err:''};$('#tcCustom').value='';tcRender();focusBox('#tcA');
 }
 async function tcSend(){
   const [s,t]=tcCur();if(tBusy||!t||t.status!=='active')return;
-  if(dict&&dict.active()){try{await dict.stop()}catch(e){}}
+  tts?.prime?.();const n=t.turns.length;
+  if(dict&&dict.active()){try{await dict.stop()}catch(e){}if(tBusy||t.turns.length!==n)return}
   hush();
   const a=$('#tcA').value.trim();if(!a){toast('Explain it first, by voice or typing');return}
   t.turns.push({who:'you',text:a,at:Date.now()});try{localStorage.removeItem('ips-tdraft-'+t.id)}catch(e){}
@@ -1414,7 +1406,7 @@ async function tcSend(){
   catch(e){TC.err=aiErr(e)+' Send again, or grade what you have.'}
   tBusy=false;
   if(fin)return tcGrade();
-  tcRender();if(TC.mode==='run')$('#tcA').focus();
+  tcRender();if(TC.mode==='run')focusBox('#tcA');
 }
 async function tcGrade(){
   const [s,t]=tcCur();if(!t||tBusy)return;
@@ -1427,8 +1419,6 @@ async function tcGrade(){
   tBusy=false;tcRender();
 }
 function tcBoot(){
-  $('#tcTopics').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;TC.pick=b.dataset.v;$('#tcCustom').value='';tcRender()};
-  $('#tcAud').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;TC.level=b.dataset.v;tcRender()};
   $('#tcCustom').addEventListener('input',()=>tcSetupR());
   $('#tcStart').onclick=tcStart;
   $('#tcSend').onclick=tcSend;
@@ -1446,13 +1436,13 @@ function tcBoot(){
 }
 
 /* voices and avatars: interviewer (v) in Mock interview, listener (t) in Teach, lesson reader (ln) in Learn */
-let tts=null,dict=null,voiceOn=true,ttsState='idle',dictState='idle',fakeTalk=0,lastType=0,ttsWho='v';
+let tts=null,dict=null,voiceOn=true,ttsState='idle',dictState='idle',fakeTalk=0,lastType=0,ttsWho='v',needTap=false;
 try{voiceOn=localStorage.getItem('ips-voice')!=='off'}catch(e){}
 const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
 const DICT_TIP=(()=>{const u=navigator.userAgent||'';
   const k=/iPhone|iPad|Android/i.test(u)?'tap the mic on your keyboard':/Mac/i.test(u)?'press Fn twice (or Edit, Start Dictation)':/Windows/i.test(u)?'press Windows key + H':'use your device\'s dictation';
-  return 'To answer out loud, click in the box and '+k+'. Your words are typed in for you. Or just type.'})();
+  return 'To answer out loud, tap the answer box and '+k+'. Your words are typed in for you. Or just type.'})();
 const vCtx=()=>location.hash.slice(1)==='teach'?'t':'v';
 function avSet(){
   const talking=ttsState==='starting'||ttsState==='speaking'||Date.now()<fakeTalk;
@@ -1466,7 +1456,7 @@ function avSet(){
 /* browser speech fallback: viewers without Claude's voice (outside the owner's organization) get the browser's own free voices */
 function webTts(){
   const S=window.speechSynthesis;if(!S||typeof SpeechSynthesisUtterance!=='function')return null;
-  let st='idle',gen=0,broken=false;const cbs=[];
+  let st='idle',gen=0,misses=0,primed=false;const cbs=[];
   const set=x=>{if(st===x)return;st=x;cbs.forEach(f=>{try{f({state:x})}catch(e){}})};
   const eng=()=>S.getVoices().filter(v=>/^en/i.test(v.lang));
   const best=vs=>vs.find(v=>/natural|neural|online/i.test(v.name))||vs.find(v=>/google|samantha|aria|jenny|daniel/i.test(v.name))||vs.find(v=>v.default)||vs[0];
@@ -1475,18 +1465,20 @@ function webTts(){
   const chunks=t=>{const out=[];let cur='';(String(t||'').match(/[^.!?;:]+[.!?;:]*\s*|\S+/g)||[]).forEach(x=>{
     if((cur+x).length>200&&cur){out.push(cur.trim());cur=''}cur+=x;while(cur.length>240){out.push(cur.slice(0,240));cur=cur.slice(240)}});
     if(cur.trim())out.push(cur.trim());return out};
-  return {web:true,
-    speak(lines,opts={}){
-      const arr=typeof lines==='string'?[{text:lines}]:lines;const my=++gen;S.cancel();try{S.resume()}catch(e){}
-      const parts=[];arr.forEach(l=>chunks(l.text).forEach(c=>parts.push({text:c,voice:l.voice||opts.voice,rate:l.rate||opts.rate||1})));
+  return {
+    /* phones only allow speech that starts from a tap, and the question arrives later: unlock it during the tap */
+    prime(){if(primed)return;primed=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;S.speak(u)},
+    speak(lines){
+      const my=++gen;S.cancel();try{S.resume()}catch(e){}
+      const parts=[];lines.forEach(l=>chunks(l.text).forEach(c=>parts.push({text:c,voice:l.voice})));
       if(!parts.length){set('idle');return Promise.resolve()}
       set('speaking');
       return new Promise((res,rej)=>{let i=0;
         const next=()=>{if(my!==gen)return rej({code:'stopped'});if(i>=parts.length){set('idle');return res()}
           const p=parts[i++],u=new SpeechSynthesisUtterance(p.text),v=pick(p.voice);
-          if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=Math.max(.7,Math.min(1.5,p.rate));
-          let ok=false;u.onstart=()=>{ok=true;broken=false};
-          const wd=setTimeout(()=>{if(!ok&&my===gen){gen++;S.cancel();set('idle');broken=true;rej({code:'unavailable'})}},4000);
+          if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+          let ok=false;u.onstart=()=>{ok=true;misses=0};
+          const wd=setTimeout(()=>{if(!ok&&my===gen){gen++;S.cancel();set('idle');rej({code:++misses>1?'unavailable':'needs_click'})}},4000);
           u.onend=()=>{clearTimeout(wd);ok=true;next()};
           u.onerror=e=>{if(my!==gen)return rej({code:'stopped'});set('idle');gen++;
             rej({code:e.error==='not-allowed'?'needs_click':e.error==='interrupted'||e.error==='canceled'?'stopped':'unavailable'})};
@@ -1504,13 +1496,24 @@ async function webTtsReady(){
 }
 function hush(){fakeTalk=0;if(tts&&tts.active())tts.stop().catch(()=>{});avSet()}
 function leaveRun(){hush();if(dict&&dict.active())dict.stop().catch(()=>{})}
+function speak(who,lines){
+  ttsWho=who;needTap=false;
+  tts.speak(lines,{language:'en'}).catch(e=>{
+    if(e?.code==='not_granted'||e?.code==='unavailable')tts=null;
+    else if(e?.code==='needs_click')needTap=true;
+    else return;
+    vRender()});
+}
+/* say it aloud, or move the avatar's mouth for about as long as it takes to read */
+function say(who,lines){
+  if(tts&&voiceOn)speak(who,lines);
+  else{const ms=Math.min(9000,lines.reduce((a,l)=>a+words(l.text),0)*330);ttsWho=who;fakeTalk=Date.now()+ms;setTimeout(avSet,ms+50)}
+  avSet();
+}
 function sayQ(x){
   const p=x.pending;if(!p)return;
   const lines=[];if(x.opener&&!x.turns.length)lines.push({text:x.opener.slice(0,1900)});lines.push({text:p.q.slice(0,1900)});
-  const words=lines.reduce((a,l)=>a+l.text.split(/\s+/).length,0);ttsWho='v';
-  if(tts&&voiceOn){tts.speak(lines,{language:'en'}).catch(e=>{if(e?.code==='not_granted'||e?.code==='unavailable'){tts=null;vRender()}})}
-  else{fakeTalk=Date.now()+Math.min(9000,words*330);setTimeout(avSet,Math.min(9000,words*330)+50)}
-  avSet();
+  say('v',lines);
 }
 function vRender(){
   ['v','t'].forEach(p=>{
@@ -1521,7 +1524,7 @@ function vRender(){
     const m=$('#'+p+'Mic');m.hidden=!dict;
     const live=dictState!=='idle'&&vCtx()===p;m.innerHTML=MIC+(live?'Stop and keep text':p==='t'?'Speak your explanation':'Speak your answer');m.classList.toggle('live',live);
     m.disabled=p==='t'?tBusy:busy;
-    $('#'+p+'Hint').textContent=!dict?DICT_TIP:'';
+    $('#'+p+'Hint').textContent=tts&&voiceOn&&needTap?'Your browser paused the voice. Press Hear it again to start it.':!dict?DICT_TIP:'';
   });
   lnListenRender();avSet();
 }
@@ -1543,7 +1546,7 @@ function vBoot(){
     };
   });
   (async()=>{
-    let c=window.claude;for(let i=0;i<25&&!c?.use;i++){await new Promise(r=>setTimeout(r,200));c=window.claude}
+    const c=await claudeReady();
     if(!c?.use){tts=await webTtsReady().catch(()=>null);if(tts)tts.onState(({state})=>{ttsState=state;vRender()});vRender();return}
     const [t,d]=await Promise.all([c.use('tts').catch(()=>null),c.use('dictation').catch(()=>null)]);
     tts=t||await webTtsReady().catch(()=>null);dict=d;
@@ -1574,7 +1577,6 @@ function route(){
 
 /* boot */
 function start(hot){
-  chips($('#types'),TYPES,true);chips($('#diff'),DIFFS,false);
   try{const s=JSON.parse(localStorage.getItem(LS)||'null');if(s)P={...blank,...s};
     const d=JSON.parse(localStorage.getItem(LS+'-draft')||'null');if(d){P={...blank,...d};dirty=true}}catch(e){}
   if(hot&&hot.P){P={...blank,...hot.P};dirty=!!hot.dirty}
@@ -1584,12 +1586,12 @@ function start(hot){
   ivBoot(hot);
   lnBoot();tcBoot();
   fill();
+  if(TOUCH)['#ivA','#tcA'].forEach(q=>$(q).placeholder=$(q).placeholder.replace(' Ctrl+Enter sends it.',''));
   F.forEach(k=>$('#f-'+k).addEventListener('input',markDirty));
   $('#f-years').addEventListener('change',markDirty);
   wireFile('#f-resume-file','resume','#resumeHint');wireFile('#f-jd-file','jd','#jdHint');
   $('#pf').addEventListener('submit',e=>{e.preventDefault();save()});
-  $('#clearBtn').onclick=()=>{if($('#clearBtn').dataset.sure){P={...blank};dirty=true;fill();delete $('#clearBtn').dataset.sure;$('#clearBtn').textContent='Clear all';toast('Cleared. Save to keep it empty.')}
-    else{$('#clearBtn').dataset.sure=1;$('#clearBtn').textContent='Tap again to clear';setTimeout(()=>{delete $('#clearBtn').dataset.sure;$('#clearBtn').textContent='Clear all'},3000)}};
+  $('#clearBtn').onclick=e=>twoTap(e.currentTarget,'Clear all',()=>{P={...blank};dirty=true;fill();toast('Cleared. Save to keep it empty.')},'Tap again to clear');
   $('#aiBtn').onclick=brief;
   if(P.brief)$('#aiBtn').textContent='Refresh my readiness brief';
   addEventListener('hashchange',route);route();
