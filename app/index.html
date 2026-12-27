@@ -47,7 +47,7 @@ main{padding:clamp(20px,4vw,48px) max(4vw,16px);max-width:1240px;width:100%}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:14px}
 label,.lab{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 input[type=text],select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
-textarea{min-height:170px;resize:vertical;line-height:1.5}
+textarea{min-height:140px;resize:vertical;line-height:1.5}
 .field{margin-bottom:16px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;text-decoration:none}
@@ -71,10 +71,13 @@ textarea{min-height:170px;resize:vertical;line-height:1.5}
 .bar i{display:block;height:100%;background:var(--brick);width:0;transition:width .4s}
 .list{margin:8px 0 0;padding-left:20px}
 .list li{margin-bottom:4px}
-.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:var(--bg);border-radius:10px}
-.steps li span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+.savebar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;padding:12px 0;background:var(--bg)}
+.sugg{margin-top:8px}.sugg .chip{min-height:36px;font-size:14px}
+.more{margin-top:10px}
+.next{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.next div{flex:1 1 260px}
+.next p{color:var(--mute);margin-top:4px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
 .empty{padding:22px;border:2px dashed var(--line);border-radius:12px;color:var(--mute);text-align:center}
 .ai p+p{margin-top:8px}
@@ -105,8 +108,16 @@ details.sofar .log{margin-top:14px}
 .turn .who:first-child{margin-top:0}
 .ans{white-space:pre-wrap;overflow-wrap:anywhere}
 .ans.skip{color:var(--mute);font-style:italic}
-.group{margin-top:18px}
-.group h3{margin-bottom:8px}
+.group{border-top:1px solid var(--line)}
+.group:first-of-type{margin-top:12px}
+.group>summary{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:52px;cursor:pointer;font-weight:600;font-size:17px;list-style:none}
+.group>summary::-webkit-details-marker{display:none}
+.group>summary::after{content:"+";flex:none;width:20px;text-align:center;font-size:22px;font-weight:400;color:var(--mute)}
+.group[open]>summary::after{content:"\2212"}
+.group>summary span{flex:1}
+.group>summary .pts{flex:none;font-size:18px}
+.group[open]{padding-bottom:18px}
+.group .turn+.turn{margin-top:10px}
 .group .why{color:var(--mute);font-size:14px;margin-bottom:8px}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .hist li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 14px;background:var(--bg);border-radius:10px}
@@ -115,6 +126,7 @@ details.sofar .log{margin-top:14px}
 .stats{display:flex;flex-wrap:wrap;gap:22px;margin:8px 0 4px}
 .stats div b{display:block;font-size:30px;line-height:1.1;color:var(--brick)}
 .stats div{font-size:14px;color:var(--mute)}
+.chips:not([hidden])+.stats{margin-top:16px}
 .wait{display:inline-flex;gap:4px}.wait i{width:7px;height:7px;border-radius:50%;background:currentColor;animation:pulse 1s infinite alternate}
 .wait i:nth-child(2){animation-delay:.2s}.wait i:nth-child(3){animation-delay:.4s}
 @keyframes pulse{from{opacity:.2}to{opacity:1}}
@@ -211,6 +223,8 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
  .brand,nav.rail .foot,nav.rail .w{display:none}
  nav.rail a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:13px;line-height:1.2}
  .call{grid-template-columns:minmax(0,1fr)}
+ .weak li div,.hist li div{flex-basis:100%}
+ .hist li .pts{margin-right:auto}
  .tile{position:relative;top:0;aspect-ratio:auto;height:clamp(230px,40svh,340px)}
  .av{left:0;width:100%}
 }
@@ -236,7 +250,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head">
     <div>
       <h1 id="hello">Set up your interview profile</h1>
-      <p>Your resume and the job you are aiming for shape every question, lesson and score in this app. Fill this in once; it is saved to your Claude account and only you can see it.</p>
+      <p>Your resume and target job shape every question, lesson and score. Only you can see them.</p>
     </div>
     <claude-header></claude-header>
   </div>
@@ -245,8 +259,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     <form id="pf" autocomplete="off">
       <div class="panel">
         <h2>About you</h2>
-        <p class="sub">The basics the interviewer should know.</p>
-        <div class="row">
+        <div class="row" style="margin-top:14px">
           <div><label for="f-name">Your name</label><input type="text" id="f-name" placeholder="e.g. Priya Sharma"></div>
           <div><label for="f-role">Target role</label><input type="text" id="f-role" placeholder="e.g. Backend engineer"></div>
         </div>
@@ -255,42 +268,43 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
           <div><label for="f-years">Years of experience</label>
             <select id="f-years"><option value="">Choose</option><option>Student or fresher</option><option>1 to 2 years</option><option>3 to 5 years</option><option>6 to 9 years</option><option>10+ years</option></select></div>
         </div>
-        <div class="field"><span class="lab" id="types-l">Interview types to practise</span>
+        <div class="field"><span class="lab" id="types-l">Interview types</span>
           <div class="chips" id="types" role="group" aria-labelledby="types-l"></div></div>
-        <div class="field"><span class="lab" id="diff-l">Starting difficulty</span>
+        <div class="field"><span class="lab" id="diff-l">Starting level</span>
           <div class="chips" id="diff" role="group" aria-labelledby="diff-l"></div></div>
       </div>
 
       <div class="panel">
         <h2>Resume</h2>
-        <p class="sub">Upload a PDF, Word (.docx) or text file, or paste it below.</p>
+        <p class="sub">PDF, Word (.docx) or text, or paste it below.</p>
         <div class="tabs">
           <span class="btn alt sm file">Upload resume<input type="file" id="f-resume-file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf"></span>
-          <span class="hint" id="resumeHint">Nothing uploaded yet</span>
+          <span class="hint" id="resumeHint"></span>
         </div>
         <textarea id="f-resume" placeholder="Paste your resume text here"></textarea>
       </div>
 
       <div class="panel">
         <h2>Job description</h2>
-        <p class="sub">Paste the posting you are preparing for. Leave it empty to practise for the role in general.</p>
+        <p class="sub">Optional. Without one, questions fit the role in general.</p>
         <div class="tabs">
           <span class="btn alt sm file">Upload file<input type="file" id="f-jd-file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf"></span>
           <span class="hint" id="jdHint"></span>
         </div>
         <textarea id="f-jd" placeholder="Paste the job description here"></textarea>
-        <div class="actions" style="margin-top:16px">
-          <button class="btn brick" type="submit">Save profile</button>
-          <button class="btn alt" type="button" id="clearBtn">Clear all</button>
-          <span class="hint" id="savedAt"></span>
-        </div>
+      </div>
+      <div class="savebar">
+        <button class="btn brick" type="submit" id="saveBtn">Save profile</button>
+        <a class="btn" href="#interview" id="goIv" hidden>Go to mock interview</a>
+        <button class="btn alt" type="button" id="clearBtn">Clear all</button>
+        <span class="hint" id="savedAt"></span>
       </div>
     </form>
 
     <aside>
       <div class="panel">
         <h2>Resume vs job match</h2>
-        <p class="sub">Skills the job asks for, checked against your resume. Updates as you type.</p>
+        <p class="sub">Skills the job names, checked against your resume.</p>
         <div id="matchEmpty" class="empty">Add a resume and a job description to see your match.</div>
         <div id="match" hidden>
           <div class="meter"><b id="mPct">0%</b><span id="mLine"></span></div>
@@ -304,11 +318,11 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
       </div>
 
       <div class="panel ai">
-        <h2>Readiness brief from Claude</h2>
-        <p class="sub">Claude reads your profile and lists strengths, gaps and the topics an interviewer will most likely probe. It runs on your own Claude plan.</p>
-        <div id="aiOut"><div class="empty">Save your profile, then ask for a brief.</div></div>
+        <h2>Readiness brief</h2>
+        <p class="sub">Your strengths, gaps and likely interview topics.</p>
+        <div id="aiOut"><div class="empty">Add your target role and resume to get a brief.</div></div>
         <div class="actions" style="margin-top:14px">
-          <button class="btn" id="aiBtn" type="button" disabled>Get my readiness brief</button>
+          <button class="btn" id="aiBtn" type="button" disabled>Get my brief</button>
         </div>
         <p class="err" id="aiErr" hidden></p>
       </div>
@@ -321,7 +335,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head" id="ivHead">
     <div>
       <h1>Mock interview</h1>
-      <p id="ivLead">Claude plays the interviewer. Questions come from your resume and target job, one at a time, with follow-ups when an answer needs more. Each session is saved to your account.</p>
+      <p id="ivLead">One question at a time, with follow-ups when an answer needs more. You get a score and stronger answers at the end.</p>
     </div>
   </div>
 
@@ -329,13 +343,12 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     <div class="panel">
       <h2>Start a session</h2>
       <p class="sub" id="ivCtx"></p>
-      <div id="ivNeed" class="empty" hidden>Add at least your target role on <a href="#profile">My profile</a>, then come back. A resume and job description make the questions far more specific.</div>
+      <div id="ivNeed" class="empty" hidden>Add your target role on <a href="#profile">My profile</a> first. A resume and job description make the questions far more specific.</div>
       <div class="field"><span class="lab" id="ivType-l">Interview type</span><div class="chips" id="ivType" role="group" aria-labelledby="ivType-l"></div></div>
       <div class="field"><span class="lab" id="ivLevel-l">Level</span><div class="chips" id="ivLevel" role="group" aria-labelledby="ivLevel-l"></div>
         <p class="hint" id="ivLevelHint" style="margin-top:8px"></p></div>
-      <div class="field"><span class="lab" id="ivLen-l">Number of questions</span><div class="chips" id="ivLen" role="group" aria-labelledby="ivLen-l"></div>
-        <p class="hint" style="margin-top:8px">Follow-ups are extra and do not count toward this.</p></div>
-      <div class="field"><label for="ivFocus">Focus (optional)</label><input type="text" id="ivFocus" placeholder="e.g. Kafka, a project on my resume, conflict with a manager"></div>
+      <div class="field"><span class="lab" id="ivLen-l">Questions</span><div class="chips" id="ivLen" role="group" aria-labelledby="ivLen-l"></div></div>
+      <div class="field"><label for="ivFocus">Focus (optional)</label><input type="text" id="ivFocus" placeholder="e.g. Kafka, a project on my resume, conflict with a manager"><div class="chips sugg" id="ivSugg" role="group" aria-label="Suggested focus"></div></div>
       <div class="actions">
         <button class="btn brick" type="button" id="ivStart">Start interview</button>
         <span class="hint" id="ivStartHint"></span>
@@ -344,9 +357,8 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
     </div>
     <aside>
       <div class="panel">
-        <h2>Past sessions</h2>
-        <p class="sub">Continue an unfinished one, or reread your answers.</p>
-        <div id="ivHistEmpty" class="empty">No sessions yet. Your first one will show here.</div>
+        <h2 style="margin-bottom:14px">Past sessions</h2>
+        <div id="ivHistEmpty" class="empty">No sessions yet.</div>
         <ul class="hist" id="ivHist"></ul>
       </div>
     </aside>
@@ -387,7 +399,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
           <span class="hint" id="vHint"></span>
         </div>
         <label for="ivA">Your answer</label>
-        <textarea id="ivA" placeholder="Speak or type your answer the way you would say it out loud. Ctrl+Enter sends it."></textarea>
+        <textarea id="ivA" placeholder="Answer the way you would say it out loud. Ctrl+Enter sends it."></textarea>
         <p class="partial" id="vPartial" aria-live="polite"></p>
         <div class="actions" style="margin-top:12px">
           <button class="btn brick" type="button" id="ivSend">Send answer</button>
@@ -429,47 +441,47 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head">
     <div>
       <h1 id="fbTitle">Your progress</h1>
-      <p>Every finished mock interview is scored on clarity, depth, accuracy and structure. This page tracks those scores over time and the topics that keep tripping you up.</p>
+      <p>Your scores over time, and what to work on next.</p>
     </div>
   </div>
   <div class="panel" id="fbPend" hidden></div>
   <div class="panel" id="fbEmpty" hidden>
     <h2>No scores yet</h2>
-    <p class="sub">Finish a mock interview and it is scored automatically. Your trend, weakest criteria and recurring weak topics will build up here.</p>
+    <p class="sub">Finish a mock interview and your score, trend and weak topics show here.</p>
     <a class="btn brick" href="#interview">Start a mock interview</a>
   </div>
   <div id="fbMain" hidden>
+    <div class="panel next" id="fbNext" hidden></div>
     <div class="panel">
       <div class="chips" id="fbType" role="group" aria-label="Filter by interview type"></div>
-      <div class="stats" id="fbStats" style="margin-top:16px"></div>
+      <div class="stats" id="fbStats"></div>
       <div class="chart"><svg class="trend" id="fbChart" role="img" aria-label="Session score over time"></svg><div class="tip" id="fbTip" hidden></div></div>
       <p class="hint" id="fbChartNote"></p>
     </div>
     <div class="grid" style="margin-top:20px">
       <div class="panel">
-        <h2>Recurring weak topics</h2>
-        <p class="sub">Topics where your answers fell short, most frequent first. Learn and Teach start from this list.</p>
-        <div id="fbWeakEmpty" class="empty" hidden>No weak topics flagged yet. Nice.</div>
+        <h2>Weak topics</h2>
+        <p class="sub">Most frequent first.</p>
+        <div id="fbWeakEmpty" class="empty" hidden>No weak topics so far.</div>
         <ul class="weak" id="fbWeak"></ul>
       </div>
       <div>
         <div class="panel">
           <h2>Score by criterion</h2>
-          <p class="sub">Average across your scored answers, out of 10.</p>
+          <p class="sub">Average out of 10.</p>
           <div class="dims" id="fbDims"></div>
           <p class="hint" id="fbDimNote" style="margin-top:12px"></p>
         </div>
         <div class="panel">
           <h2>By type and level</h2>
-          <p class="sub">Average session score, with the number of sessions.</p>
+          <p class="sub">Average score, with number of sessions.</p>
           <div class="scroll"><table class="mx" id="fbMx"></table></div>
         </div>
       </div>
     </div>
     <div class="panel" style="margin-top:20px">
       <h2>Session reports</h2>
-      <p class="sub">Open one to see per-answer scores and a stronger answer for each question.</p>
-      <ul class="hist" id="fbList"></ul>
+      <ul class="hist" id="fbList" style="margin-top:14px"></ul>
     </div>
   </div>
 </section>
@@ -478,21 +490,19 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head">
     <div>
       <h1 id="lnTitle">Learn</h1>
-      <p>Short lessons on the topics your interviews flagged, the gaps between your resume and the job, or anything you type. Each lesson ends with a quick check, then you can teach it back.</p>
+      <p>Short lessons on your weak topics and resume gaps, each with a quick check.</p>
     </div>
   </div>
   <div class="ln">
     <aside class="panel">
-      <h2>Topics</h2>
-      <p class="sub">Weakest first. Pick one to study.</p>
-      <form class="inrow" id="lnForm" autocomplete="off"><label for="lnCustom" class="sr">Learn any topic</label><input type="text" id="lnCustom" placeholder="Learn any topic, e.g. Database indexing"><button class="btn sm" type="submit">Open</button></form>
+      <h2 style="margin-bottom:14px">Topics</h2>
+      <form class="inrow" id="lnForm" autocomplete="off"><label for="lnCustom" class="sr">Learn any topic</label><input type="text" id="lnCustom" placeholder="Any topic, e.g. indexing"><button class="btn sm" type="submit">Open</button></form>
       <div id="lnTopics"></div>
     </aside>
     <div>
       <div class="panel" id="lnEmpty">
         <h2>Pick a topic to start</h2>
-        <p class="sub">Claude writes a lesson for your target role at the level you choose: the idea in plain words, a worked example, common mistakes, how an interviewer asks about it, and three quick check questions.</p>
-        <ol class="steps"><li><span>1</span><div>Pick a topic from the list, or type one.</div></li><li><span>2</span><div>Read the lesson, or have it read to you.</div></li><li><span>3</span><div>Answer the quick check.</div></li><li><span>4</span><div>Teach it back and get graded on how well you explain it.</div></li></ol>
+        <p class="sub" style="margin:0">Your weakest are listed first. You get the idea in plain words, a worked example, common mistakes and three check questions.</p>
       </div>
       <div class="panel" id="lnPanel" hidden>
         <p class="ivmeta" id="lnMeta"></p>
@@ -515,13 +525,12 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
   <div class="head" id="tcHead">
     <div>
       <h1 id="tcTitle">Teach it back</h1>
-      <p id="tcLead">Explain a topic in your own words, by voice or typing. Your listener asks about whatever was unclear, then Claude grades the explanation and shows what you missed. If you can teach it, you can answer it in an interview.</p>
+      <p id="tcLead">Explain a topic, answer your listener's questions, then see your grade and what you missed.</p>
     </div>
   </div>
   <div id="tcSetup" class="iv">
     <div class="panel">
-      <h2>Pick what to teach</h2>
-      <p class="sub">Topics come from your interviews, your profile and the lessons you studied.</p>
+      <h2 style="margin-bottom:14px">Pick what to teach</h2>
       <div class="field"><span class="lab" id="tcTopics-l">Topic</span><div class="chips" id="tcTopics" role="group" aria-labelledby="tcTopics-l"></div></div>
       <div class="field"><label for="tcCustom">Or type a topic</label><input type="text" id="tcCustom" placeholder="e.g. How HTTPS works"></div>
       <div class="field"><span class="lab" id="tcAud-l">Who you are teaching</span><div class="chips" id="tcAud" role="group" aria-labelledby="tcAud-l"></div><p class="hint" id="tcAudHint" style="margin-top:8px"></p></div>
@@ -531,9 +540,8 @@ table.mx{width:100%;border-collapse:collapse;font-size:15px}
       </div>
     </div>
     <aside class="panel">
-      <h2>Past explanations</h2>
-      <p class="sub">Continue one, or reread your grade.</p>
-      <div id="tcHistEmpty" class="empty">Nothing taught yet. Your first explanation will show here.</div>
+      <h2 style="margin-bottom:14px">Past explanations</h2>
+      <div id="tcHistEmpty" class="empty">Nothing taught yet.</div>
       <ul class="hist" id="tcHist"></ul>
     </aside>
   </div>
@@ -621,6 +629,15 @@ const when=t=>new Date(t).toLocaleString([],{dateStyle:'medium',timeStyle:'short
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
 function setSync(state,text){$('#syncDot').className='dot '+(state||'');$('#syncText').textContent=text}
 
+/* only touch the page when the markup changed, so an opened answer stays open when saved data syncs */
+function put(q,html){const el=$(q);if(el._h===html)return;el._h=html;el.innerHTML=html}
+/* long lists show the first n, with a button for the rest */
+const MORE={};
+const TOPN=innerWidth<760?4:6;
+const cap=(a,k,n)=>MORE[k]?a:a.slice(0,n);
+function moreBtn(q,k,len,n){const el=$(q);let b=el.nextElementSibling;
+  if(!b||!b.matches('[data-more]')){el.insertAdjacentHTML('afterend','<button type="button" class="btn sm alt more"></button>');b=el.nextElementSibling;b.dataset.more=k}
+  b.hidden=len<=n;b.textContent=MORE[k]?'Show fewer':`Show all ${len}`}
 /* one row of choice buttons; opts are values or [value,label] pairs. Buttons are reused so keyboard focus stays put. */
 function chipRow(el,opts,on,pick){
   opts=opts.map(o=>Array.isArray(o)?o.map(String):[String(o),String(o)]);
@@ -631,11 +648,11 @@ function chipRow(el,opts,on,pick){
 }
 function paintChips(){
   chipRow($('#types'),TYPES,v=>P.types.includes(v),v=>{P.types=P.types.includes(v)?P.types.filter(x=>x!==v):[...P.types,v];paintChips();markDirty()});
-  chipRow($('#diff'),DIFFS,v=>P.difficulty===v,v=>{P.difficulty=v;paintChips();markDirty()});
+  chipRow($('#diff'),DIFFS,v=>P.difficulty===v,v=>{P.difficulty=IV.level=v;ivKeep();paintChips();markDirty()});
 }
 const F=['name','role','company','years','resume','jd'];
 function fill(){F.forEach(k=>$('#f-'+k).value=P[k]||'');paintChips();
-  $('#resumeHint').textContent=P.resumeFile?'From '+P.resumeFile:'Nothing uploaded yet';
+  $('#resumeHint').textContent=P.resumeFile?'From '+P.resumeFile:'';
   $('#jdHint').textContent=P.jdFile?'From '+P.jdFile:'';
   render()}
 function read(){F.forEach(k=>P[k]=$('#f-'+k).value.trim()?$('#f-'+k).value:'')}
@@ -660,7 +677,8 @@ function render(){
     $('#mOnly').textContent=m.extra.length?'Also on your resume: '+m.extra.slice(0,10).join(', '):'';
   }
   $('#aiBtn').disabled=!sample||!P.resume.trim()||!P.role.trim();
-  $('#savedAt').textContent=dirty?'Unsaved changes':(P.updatedAt?'Saved '+new Date(P.updatedAt).toLocaleString():'');
+  $('#savedAt').textContent=dirty?'Unsaved changes':(P.updatedAt?'Saved '+when(P.updatedAt):'');
+  const ready=!dirty&&!!P.updatedAt&&!!P.role.trim();$('#goIv').hidden=!ready;$('#saveBtn').hidden=ready;
   renderBrief();
   ivRender();
   fbRender();
@@ -670,13 +688,13 @@ function render(){
 function renderBrief(){
   const b=P.brief,o=$('#aiOut');
   if(!sample&&!b){o.innerHTML='<div class="empty">Open this app inside Claude to get an AI brief.</div>';return}
-  if(!b){o.innerHTML='<div class="empty">Save your profile, then ask for a brief.</div>';return}
+  if(!b){o.innerHTML='<div class="empty">Add your target role and resume to get a brief.</div>';return}
   const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   o.innerHTML=`<p>${esc(b.summary)}</p>
    <h3>Strengths to lean on</h3><ul class="list">${li(b.strengths)}</ul>
    <h3>Gaps to work on</h3><ul class="list">${li(b.gaps)}</ul>
    <h3>Likely interview topics</h3><div class="chips">${(b.topics||[]).map(t=>`<span class="pill">${esc(t)}</span>`).join('')}</div>
-   <p class="hint" style="margin-top:10px">Brief made ${esc(new Date(b.at||Date.now()).toLocaleString())}</p>`;
+   <p class="hint" style="margin-top:10px">Made ${esc(when(b.at||Date.now()))}</p>`;
 }
 
 /* file reading */
@@ -722,10 +740,11 @@ async function connect(){
     if(!c?.use){setSync('warn','Saved on this device only');return}
     const [d,u,s]=await Promise.all([c.use('db'),c.use('user'),c.use('sample')]);
     sample=s;render();
-    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');progRef=db.doc('data/users/'+id+'/progress');initSessions(docRef);initStudy(docRef);
+    if(d&&u){const id=await u.id();if(id){db=d;docRef=db.doc('data/users/'+id+'/profile');progRef=db.doc('data/users/'+id+'/progress');initSessions(docRef);initStudy(docRef);let first=true;
       docRef.onSnapshot(snap=>{clearTimeout(timer);setSync('ok','Saved to your account');
-        if(snap.exists&&!dirty){const v=snap.data();if((v.updatedAt||0)>=(P.updatedAt||0)){P={...blank,...v};fill()}}
+        if(snap.exists&&!dirty){const v=snap.data();if((v.updatedAt||0)>=(P.updatedAt||0)){P={...blank,...v};fill();if(first&&!location.hash&&route.last==='profile')route()}}
         else if(!snap.exists&&!snap.metadata?.fromCache&&P.updatedAt&&!dirty){docRef.set(JSON.parse(JSON.stringify(P))).catch(()=>{})}
+        first=false;
       },()=>{clearTimeout(timer);setSync('warn','Saved on this device only')});return}}
     clearTimeout(timer);setSync('warn','Saved on this device only');
   }catch(e){clearTimeout(timer);setSync('warn','Saved on this device only')}
@@ -742,7 +761,8 @@ async function install(){
 async function brief(){
   if(!sample)return;read();const btn=$('#aiBtn');btn.disabled=true;btn.textContent='Claude is reading…';$('#aiErr').hidden=true;
   const prompt=`You are an experienced interview coach. Read the candidate profile and return ONLY JSON with this shape:
-{"summary":"2-3 sentences on how ready they look for this role and what the interview will focus on","strengths":["4 short points grounded in the resume"],"gaps":["4 short points where the resume does not show what the job wants"],"topics":["8 short topic names an interviewer is most likely to probe"]}
+{"summary":"at most 2 sentences, under 40 words: how ready they are and what the interview will focus on","strengths":["3 points, each under 14 words, naming the project, tool or result on the resume that proves it"],"gaps":["3 points, most serious first, each under 14 words: what the job wants that the resume does not show"],"topics":["6 topic names of 1 to 3 words, most likely to be probed first"]}
+Be specific to this person and this job. Leave out praise and advice that would fit anyone.
 
 Target role: ${P.role}
 Target company: ${P.company||'not given'}
@@ -758,7 +778,7 @@ ${(P.jd||'Not given. Assume a typical posting for the target role.').slice(0,800
     P.brief={summary:String(v.summary||''),strengths:[].concat(v.strengths||[]).map(String),gaps:[].concat(v.gaps||[]).map(String),topics:[].concat(v.topics||[]).map(String),at:Date.now()};
     await save();
   }catch(e){const er=$('#aiErr');er.hidden=false;er.textContent=aiErr(e)}
-  btn.textContent='Refresh my readiness brief';render();
+  btn.textContent='Refresh my brief';render();
 }
 
 /* interview engine */
@@ -766,8 +786,12 @@ const MAXF={Basic:1,Intermediate:1,Hard:2};
 const LENS=[3,5,8];
 const TG={'Technical':'Concepts, tools and hands-on experience named in the resume and the job: how things work, how the candidate used them, debugging and quality.','Behavioral':'Past situations. Ask for specific stories (situation, task, action, result) about ownership, conflict, failure, impact and teamwork, tied to roles on the resume.','System design':'Design problems close to the job. Cover requirements, APIs, data model, scaling and trade-offs; later questions can go deeper on the same system.','Coding':'Problem-solving answered in text: the candidate explains the approach, writes short code or pseudocode, and states complexity and edge cases. Each problem should fit in about ten minutes of typing.','HR and culture fit':'Motivation, why this role and company, working style, career goals, handling feedback, expectations.'};
 const LG={Basic:'fundamentals, definitions and walking through the candidate\'s own projects',Intermediate:'trade-offs, scenarios and why or how-would-you questions',Hard:'deep dives, edge cases, failure modes, scale and senior judgment'};
+const LH={Basic:'Fundamentals and your own projects.',Intermediate:'Trade-offs, scenarios and why questions.',Hard:'Deep dives, edge cases and senior judgment.'};
 const LSS='ips-sessions-v1',LSY='ips-synced-v1';
 let IV={type:'',level:'',len:5,focus:''};
+try{const o=JSON.parse(localStorage.getItem('ips-setup-v1')||'{}');if(TYPES.includes(o.type))IV.type=o.type;if(DIFFS.includes(o.level))IV.level=o.level;if(LENS.includes(o.len))IV.len=o.len}catch(e){}
+/* remember the last setup, so a repeat session is one tap */
+function ivKeep(){try{localStorage.setItem('ips-setup-v1',JSON.stringify({type:IV.type,level:IV.level,len:IV.len}))}catch(e){}}
 let SS={},cur=null,ivMode='setup',sessCol=null,busy=false,qStart=Date.now(),qKey='';
 const wq={};
 
@@ -807,19 +831,21 @@ function ivRender(){
 function renderSetup(){
   if(!IV.type)IV.type=P.types[0]||'Technical';
   if(!IV.level)IV.level=P.difficulty||'Basic';
-  chipRow($('#ivType'),TYPES,v=>v===String(IV.type),v=>{IV.type=v;renderSetup()});
-  chipRow($('#ivLevel'),DIFFS,v=>v===String(IV.level),v=>{IV.level=v;renderSetup()});
-  chipRow($('#ivLen'),LENS,v=>v===String(IV.len),v=>{IV.len=+v;renderSetup()});
-  $('#ivLevelHint').textContent=IV.level+' asks about '+LG[IV.level]+'. Up to '+MAXF[IV.level]+' follow-up'+(MAXF[IV.level]>1?'s':'')+' per question.';
+  chipRow($('#ivType'),TYPES,v=>v===String(IV.type),v=>{IV.type=v;ivKeep();renderSetup()});
+  chipRow($('#ivLevel'),DIFFS,v=>v===String(IV.level),v=>{IV.level=v;ivKeep();renderSetup()});
+  chipRow($('#ivLen'),LENS,v=>v===String(IV.len),v=>{IV.len=+v;ivKeep();renderSetup()});
+  $('#ivLevelHint').textContent=LH[IV.level]+' Up to '+MAXF[IV.level]+' follow-up'+(MAXF[IV.level]>1?'s':'')+' per question.';
+  const sg=WEAK.filter(w=>w.type===IV.type).slice(0,4).map(w=>w.topic);$('#ivSugg').hidden=!sg.length;
+  chipRow($('#ivSugg'),sg.map(t=>[t,'Weak spot: '+t]),v=>v===IV.focus.trim(),v=>{IV.focus=IV.focus.trim()===v?'':v;$('#ivFocus').value=IV.focus;renderSetup()});
   const role=P.role.trim(),rw=words(P.resume),jw=words(P.jd);
   $('#ivNeed').hidden=!!role;
-  $('#ivCtx').textContent=role?`For ${role}${P.company?' at '+P.company:''}. Questions use ${rw?'your resume ('+rw+' words)':'no resume yet'} and ${jw?'the job description ('+jw+' words)':'a typical posting for the role'}.`:'Your profile shapes every question.';
+  $('#ivCtx').textContent=role?`${role}${P.company?' at '+P.company:''}, using ${rw&&jw?'your resume and the job description':rw?'your resume':jw?'the job description':'a typical posting. Add your resume for sharper questions'}.`:'';
   const b=$('#ivStart');b.disabled=busy||!sample||!role;
-  $('#ivStartHint').textContent=!sample?'Open MockMentor inside Claude to run interviews. It uses your own Claude plan.':'';
+  $('#ivStartHint').textContent=!sample?'Open MockMentor inside Claude to run interviews.':'';
 }
 function renderHist(){
-  const list=sorted();$('#ivHistEmpty').hidden=list.length>0;
-  $('#ivHist').innerHTML=list.map(x=>{const ans=x.turns.filter(t=>t.kind==='main'&&!t.skipped).length;
+  const list=sorted();$('#ivHistEmpty').hidden=list.length>0;moreBtn('#ivHist','hist',list.length,6);
+  $('#ivHist').innerHTML=cap(list,'hist',6).map(x=>{const ans=x.turns.filter(t=>t.kind==='main'&&!t.skipped).length;
     const st=x.status==='active'?'In progress':x.status==='ended'?'Finished early':'Complete';
     return `<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))} · ${ans} of ${x.n} answered · ${st}</small></div>
       ${x.status==='active'?`<button class="btn sm" data-act="cont" data-id="${esc(x.id)}">Continue</button>`:''}
@@ -853,13 +879,14 @@ function renderReview(){
   const secs=x.turns.reduce((a,t)=>a+(t.secs||0),0);
   $('#rvTitle').textContent=`${x.type} interview · ${x.level}`;
   $('#rvSub').textContent=`${x.role||'Role not set'}${x.company?' at '+x.company:''} · ${when(x.startedAt)}${x.focus?' · Focus: '+x.focus:''}`;
-  $('#rvStats').innerHTML=[[ans+' of '+x.n,'questions answered'],[fol,'follow-ups asked'],[main.length-ans,'skipped'],[fmt(secs),'time answering']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
+  $('#rvStats').innerHTML=[[ans+' of '+x.n,'answered'],[fol,'follow-ups'],[fmt(secs),'time answering']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
   $('#rvCont').hidden=x.status!=='active';
-  $('#rvReport').innerHTML=repHtml(x);
-  $('#rvBody').innerHTML=`<h2>${x.report?'Answers, scores and stronger answers':'Transcript'}</h2>`+x.plan.map((q,i)=>{const ts=x.turns.filter(t=>t.qi===i);
+  put('#rvReport',repHtml(x));
+  const got=(x.report?.items||[]).filter(o=>!o.skipped),low=got.length?got.reduce((a,o)=>scoreOf(o)<scoreOf(a)?o:a).qi:-1;
+  put('#rvBody',`<h2>${x.report?'Your answers':'Transcript'}</h2>${low>=0?'<p class="sub" style="margin:0">Your lowest-scoring answer is open. Start there.</p>':''}`+x.plan.map((q,i)=>{const ts=x.turns.filter(t=>t.qi===i);
     const it=x.report?.items?.find(o=>o.qi===i);
-    return `<div class="group"><h3>${i+1}. ${esc(q.topic||'Question')}</h3>${q.why?`<p class="why">Tests: ${esc(q.why)}</p>`:''}
-      ${ts.length?ts.map(turnHtml).join(''):`<div class="turn"><p>${esc(q.q)}</p><p class="ans skip">Not reached</p></div>`}${it?itemHtml(it):''}</div>`}).join('');
+    return `<details class="group" ${x.report?(i===low?'open':''):ts.length?'open':''}><summary><span>${i+1}. ${esc(q.topic||'Question')}</span>${it?`<b class="pts">${it.skipped?'Skipped':scoreOf(it)}</b>`:''}</summary>${q.why?`<p class="why">Tests: ${esc(q.why)}</p>`:''}
+      ${ts.length?ts.map(turnHtml).join(''):`<div class="turn"><p>${esc(q.q)}</p><p class="ans skip">Not reached</p></div>`}${it?itemHtml(it):''}</details>`}).join(''));
 }
 
 /* scoring */
@@ -879,31 +906,31 @@ function itemHtml(o){const s=scoreOf(o);
 function repHtml(x){
   const r=x.report,li=a=>a.map(s=>`<li>${esc(s)}</li>`).join('');
   if(!r){
-    if(scoring[x.id])return '<h2>Scoring your answers</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> Claude is scoring each answer and writing stronger versions. This takes about half a minute.</p>';
-    if(x.status==='active')return '<h2>Scores</h2><p class="sub">Finish this session to get scores, a report and a stronger answer for each question.</p>';
+    if(scoring[x.id])return '<h2>Scoring your answers</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> Scoring each answer and writing stronger versions. About half a minute.</p>';
+    if(x.status==='active')return '<h2>Scores</h2><p class="sub">Finish this session to get scores and stronger answers.</p>';
     if(!groupsOf(x).some(g=>g.ts.some(t=>!t.skipped)))return '<h2>Scores</h2><p class="sub">No answers to score in this session.</p>';
     return `<h2>Scores</h2><p class="sub">This session has not been scored yet.</p>${scoreErr[x.id]?`<p class="err">${esc(scoreErr[x.id])}</p>`:''}
       <div class="actions" style="margin-top:10px"><button class="btn brick" type="button" data-score="${esc(x.id)}" ${sample?'':'disabled'}>Score this session</button>${sample?'':'<span class="hint">Open MockMentor inside Claude to score sessions.</span>'}</div>`}
   return `<div class="rep"><div><h2>Session score</h2><div class="score"><b>${+r.overall}</b><span>out of 100</span></div><p class="hint">${esc(band(r.overall))}</p><div class="dims">${dimsHtml(r.dims)}</div></div>
     <div>${r.summary?`<p>${esc(r.summary)}</p>`:''}${r.strengths.length?`<h3>What worked</h3><ul class="list">${li(r.strengths)}</ul>`:''}
-    ${r.improve.length?`<h3>Top improvements</h3><ol class="list">${li(r.improve)}</ol>`:''}
-    ${r.weak.length?`<h3>Topics to study</h3><div class="chips">${r.weak.map(w=>`<span class="pill miss" title="${esc(w.why)}">${esc(w.topic)}</span>`).join('')}</div>`:''}</div></div>`;
+    ${r.improve.length?`<h3>Do this next time</h3><ol class="list">${li(r.improve)}</ol>`:''}
+    ${r.weak.length?`<h3>Topics to study</h3><div class="chips">${r.weak.map(w=>`<button type="button" class="chip" data-learn="${esc(w.topic)}" title="${esc(w.why)}">Learn ${esc(w.topic)}</button>`).join('')}</div>`:''}</div></div>`;
 }
 function repPrompt(x,gs){
   const known=WEAK.map(w=>w.topic).slice(0,25),soft=x.type==='Behavioral'||x.type==='HR and culture fit';
-  const body=gs.map((g,k)=>`### Question ${k+1} (topic: ${g.q.topic||'general'}; tests: ${g.q.why||'general fit'})\n`+g.ts.map(t=>`${t.kind==='follow'?'Follow-up':'Question'}: ${t.q}\nCandidate: ${t.skipped?'(skipped)':String(t.a).slice(0,3000)}`).join('\n\n')).join('\n\n');
+  const body=gs.map((g,k)=>`### Question ${k+1} (topic: ${g.q.topic||'general'}; tests: ${g.q.why||'general fit'})\n`+g.ts.map(t=>`${t.kind==='follow'?'Follow-up':'Question'}: ${t.q}\nCandidate${t.skipped?'':' ('+words(t.a)+' words)'}: ${t.skipped?'(skipped)':String(t.a).slice(0,3000)}`).join('\n\n')).join('\n\n');
   return `You are an expert interview coach. Score this ${x.type} mock interview for a ${x.role} role${x.company?' at '+x.company:''} at ${x.level} level (${LG[x.level]}). Candidate experience: ${P.years||'not given'}.
 
 Score every question from 1 to 10 on four criteria, judging the main answer and its follow-up answers together, calibrated for ${x.level} level:
-- clarity: easy to follow, concise, precise wording, no rambling
+- clarity: easy to follow, precise and concise; over about 300 spoken words loses points unless the question needs it
 - depth: specific details, reasoning, trade-offs and evidence rather than surface statements
 - accuracy: ${soft?'relevant to what was asked, credible and consistent':'technically correct and relevant to what was asked'}
 - structure: ${STRUCT[x.type]}
 Be honest and consistent: 5 is an average answer at this level, 8 or more is a clear hire signal, 3 or less is weak or wrong. A skipped question gets 0 on every criterion.
 
-For every question also write "verdict": one sentence to the candidate ("you") naming the biggest strength or gap, and "model": a stronger answer in first person, the way the candidate would say it out loud, using their real background from the resume where it fits. Never invent employers, titles or results they could not stand behind; use a clear placeholder such as "about X%" instead. ${x.type==='Coding'?'Explain the approach, give short code, then complexity and edge cases, under 200 words.':'90 to 160 words.'}${x.type==='Behavioral'?' Use STAR.':''}
+For every question also write "verdict": one sentence under 25 words to the candidate ("you") naming what most decided the score, and "model": a stronger answer in first person, the way the candidate would say it out loud, using their real background from the resume where it fits. Never invent employers, titles or results they could not stand behind; use a clear placeholder such as "about X%" instead. ${x.type==='Coding'?'Explain the approach, give short code, then complexity and edge cases, under 160 words.':'70 to 120 words, answer first.'}${x.type==='Behavioral'?' Use STAR.':''}
 
-For the whole session: "summary" 2 or 3 sentences to the candidate; "strengths" 2 or 3 specific points; "improve" the 3 most useful improvements, each one sentence starting with a verb; "weak" 0 to 4 skills or topics where the answers showed real gaps (questions scored under 6), each a short canonical name of 1 to 3 words such as "Kafka", "Caching", "STAR stories" or "Conflict handling".${known.length?' If a gap is the same skill as one of these existing names, reuse the name exactly: '+known.join(', ')+'.':''}
+For the whole session: "summary" at most 2 sentences to the candidate, under 45 words, starting with the pattern that cost or earned them most; "strengths" 2 specific points under 15 words each; "improve" the 3 most useful improvements, biggest first, each under 20 words, starting with a verb and pointing to the answer it comes from; "weak" 0 to 4 skills or topics where the answers showed real gaps (questions scored under 6), each a short canonical name of 1 to 3 words such as "Kafka", "Caching", "STAR stories" or "Conflict handling".${known.length?' If a gap is the same skill as one of these existing names, reuse the name exactly: '+known.join(', ')+'.':''}
 
 Return ONLY JSON, with one item per question in order:
 {"items":[{"n":1,"clarity":0,"depth":0,"accuracy":0,"structure":0,"verdict":"...","model":"..."}],"summary":"...","strengths":["..."],"improve":["..."],"weak":[{"topic":"...","why":"under 12 words"}]}
@@ -959,7 +986,7 @@ function fbRender(){
   const scored=done.filter(x=>x.report).reverse();
   const pend=done.filter(x=>!x.report&&groupsOf(x).some(g=>g.ts.some(t=>!t.skipped)));
   $('#fbPend').hidden=!pend.length;
-  $('#fbPend').innerHTML=`<h2>${pend.length} finished session${pend.length>1?'s':''} not scored yet</h2><p class="sub">Score ${pend.length>1?'them':'it'} to add to your progress. Each one is a single Claude request on your plan.</p>
+  $('#fbPend').innerHTML=`<h2>${pend.length} finished session${pend.length>1?'s':''} not scored yet</h2><p class="sub">Score ${pend.length>1?'them':'it'} to add to your progress.</p>
     <ul class="hist">${pend.slice(0,6).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))}${scoreErr[x.id]?' · '+esc(scoreErr[x.id]):''}</small></div>
     <button class="btn sm brick" data-score="${esc(x.id)}" ${!sample||scoring[x.id]?'disabled':''}>${scoring[x.id]?'Scoring…':'Score it'}</button></li>`).join('')}</ul>`;
   $('#fbEmpty').hidden=scored.length>0;$('#fbMain').hidden=!scored.length;
@@ -972,7 +999,7 @@ function fbRender(){
   $('#fbTitle').textContent=S.length<2?`First scored session: ${last} out of 100`:d>0?`Your latest score is ${last}, up ${d} from your first`:d<0?`Your latest score is ${last}, down ${-d} from your first`:`Your latest score is ${last}, level with your first`;
   const prev=ov.length>1?last-ov[ov.length-2]:null;
   $('#fbStats').innerHTML=[[last,'latest'+(prev===null?'':` (${prev>=0?'+':''}${prev} vs previous)`)],[avg,'average'],[Math.max(...ov),'best'],[S.length,'sessions scored']].map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('');
-  $('#fbChartNote').textContent=S.length<2?'Score one more session to start a trend line.':'Session score out of 100, oldest on the left. Hover or tap a point for details.';
+  $('#fbChartNote').textContent=S.length<2?'Score one more session to start a trend line.':'Session score out of 100, oldest on the left. Hover or tap for details.';
   drawTrend();
   const withAns=S.filter(x=>(x.report.answered??1)>0),dm={};
   DIMS.forEach(([k])=>dm[k]=withAns.length?Math.round(withAns.reduce((a,x)=>a+(+x.report.dims[k]||0),0)/withAns.length*10)/10:0);
@@ -984,10 +1011,21 @@ function fbRender(){
     return `<td>${a.length?`<b>${Math.round(a.reduce((s,x)=>s+x.report.overall,0)/a.length)}</b> <small>(${a.length})</small>`:'<small>–</small>'}</td>`}).join('')}</tr>`).join('');
   const W=FB.type==='All'?WEAK:WEAK.filter(w=>w.type===FB.type);
   $('#fbWeakEmpty').hidden=W.length>0;
-  $('#fbWeak').innerHTML=W.slice(0,10).map(w=>`<li><div><b>${esc(w.topic)}</b><small>${w.count>1?'Flagged in '+w.count+' sessions':'Flagged once'} · last ${esc(sdate(w.lastAt))} · ${esc(w.type)}${w.why?' · '+esc(w.why):''}</small></div>
-    <button class="btn sm alt" data-learn="${esc(w.topic)}">Learn</button><button class="btn sm alt" data-teach="${esc(w.topic)}">Teach it</button><button class="btn sm alt" data-practise="${esc(w.topic)}">Practise this</button></li>`).join('');
-  $('#fbList').innerHTML=S.slice().reverse().slice(0,15).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))} · ${x.report.answered??''} of ${x.n} answered${x.report.improve[0]?' · Next: '+esc(x.report.improve[0]):''}</small></div>
+  nextStep(W[0]);moreBtn('#fbWeak','weak',W.length,5);
+  $('#fbWeak').innerHTML=cap(W,'weak',5).map(w=>`<li><div><b>${esc(w.topic)}</b><small>${w.count>1?'Flagged in '+w.count+' sessions':'Flagged once, '+esc(sdate(w.lastAt))}${w.why?': '+esc(w.why):''}</small></div>
+    <button class="btn sm alt" data-learn="${esc(w.topic)}">Learn</button><button class="btn sm alt" data-teach="${esc(w.topic)}">Teach</button><button class="btn sm alt" data-practise="${esc(w.topic)}">Practise</button></li>`).join('');
+  moreBtn('#fbList','reps',S.length,5);
+  $('#fbList').innerHTML=cap(S.slice().reverse(),'reps',5).map(x=>`<li><div><b>${esc(x.type)} · ${esc(x.level)}</b><small>${esc(when(x.startedAt))} · ${x.report.answered??''} of ${x.n} answered</small></div>
     <span class="pts">${+x.report.overall}</span><button class="btn sm alt" data-open="${esc(x.id)}">Open report</button></li>`).join('');
+}
+/* the weakest topic, moved one step along: learn it, teach it back, then practise it */
+function nextStep(w){
+  const el=$('#fbNext');el.hidden=!w;if(!w)return;
+  const s=ST[skey(w.topic)],g=lastGrade(s),t=esc(w.topic),since=g&&g.at>w.lastAt;
+  const [h,p,b]=since&&g.overall>=65?[`Practise ${t} again`,`You taught it back at ${+g.overall} out of 100. See if it holds up in an interview.`,`<button class="btn brick" data-practise="${t}">Practise it</button>`]
+    :s?.lesson?[`Teach ${t} back`,'You have the lesson. Explaining it shows what stuck.',`<button class="btn brick" data-teach="${t}">Teach it</button>`]
+    :[`Learn ${t}`,`It ${w.count>1?'cost you points in '+w.count+' sessions':'is your latest weak topic'}. A short lesson is the quickest fix.`,`<button class="btn brick" data-learn="${t}">Open the lesson</button>`];
+  put('#fbNext',`<div><h2>Next: ${h}</h2><p>${p}</p></div>${b}`);
 }
 function drawTrend(){
   const svg=$('#fbChart'),S=fbS;if(!svg||$('#fbMain').hidden||!S.length)return;
@@ -1015,6 +1053,7 @@ function fbBoot(){
   svg.addEventListener('pointerleave',()=>{$('#fbTip').hidden=true;svg.querySelectorAll('.pt').forEach(c=>c.classList.remove('on'))});
   const fbRO=new ResizeObserver(()=>drawTrend());fbRO.observe(svg);
   document.addEventListener('click',e=>{
+    const mo=e.target.closest('[data-more]');if(mo){const k=mo.dataset.more;MORE[k]=!MORE[k];ivRender();fbRender();lnRender();tcRender();return}
     const s=e.target.closest('[data-score]');if(s){scoreSession(s.dataset.score);return}
     const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;ivMode='review';location.hash='#interview';return}
     const l=e.target.closest('[data-learn]');if(l){const w=WEAK.find(z=>z.topic===l.dataset.learn);lnOpen(w?{topic:w.topic,src:w.count>1?`Flagged in ${w.count} interviews`:'Flagged in an interview',why:w.why,type:w.type}:{topic:l.dataset.learn});location.hash='#learn';return}
@@ -1033,13 +1072,14 @@ async function ivStart(){
   IV.focus=$('#ivFocus').value.trim();
   const {type,level,len,focus}=IV;
   const avoid=sorted().filter(x=>x.type===type).slice(0,3).flatMap(x=>x.plan.map(q=>q.q)).slice(0,20);
+  const revisit=focus?[]:WEAK.filter(w=>w.type===type).slice(0,3).map(w=>w.topic);
   const prompt=`You are a senior interviewer hiring for a ${P.role} role${P.company?' at '+P.company:''}. Plan a ${type} mock interview at ${level} level.
 Level: ${level} means ${LG[level]}.
 Type: ${TG[type]}
 Candidate experience: ${P.years||'not given'}.
-${focus?'Focus the interview on: '+focus+'\n':''}Ground every question in the resume and the job description: name their real projects, tools and the job's requirements. Mix questions that test strengths with ones that probe gaps. Each question is one or two sentences, worded the way an interviewer would say it. No numbering, no answers.
-${avoid.length?'Do not repeat these recent questions:\n- '+avoid.join('\n- ')+'\n':''}
-Return ONLY JSON: {"opener":"one warm sentence the interviewer says to begin","questions":[{"q":"the question","topic":"2-4 word topic","why":"what it tests, under 12 words"}]} with exactly ${len} questions.
+${focus?'Focus the interview on: '+focus+'\n':''}Ground every question in the resume and the job description: name their real projects, tools and the job's requirements. Mix questions that test strengths with ones that probe gaps, and put the easiest first. Ask one thing per question, in under 35 words, worded the way an interviewer would say it out loud${type==='Coding'||type==='System design'?' (up to 60 words when the problem needs its constraints stated)':''}. No multi-part questions, numbering or answers.
+${revisit.length?'This candidate struggled before with: '+revisit.join(', ')+'. Where it fits the role, revisit one of these from a new angle.\n':''}${avoid.length?'Do not repeat these recent questions:\n- '+avoid.join('\n- ')+'\n':''}
+Return ONLY JSON: {"opener":"one warm sentence to begin, under 20 words","questions":[{"q":"the question","topic":"2-4 word topic","why":"what it tests, under 12 words"}]} with exactly ${len} questions.
 
 RESUME:
 ${(P.resume||'Not given.').slice(0,12000)}
@@ -1066,8 +1106,8 @@ ${thread}
 Candidate background, for context only:
 ${(P.resume||'Not given.').slice(0,2500)}
 
-1. Light feedback on the candidate's latest answer, spoken to them as "you". "good": one specific sentence on what worked, or "" if nothing did. "fix": one specific sentence on the most useful improvement. No scores.
-2. ${left>0?`You may ask up to ${left} more follow-up${left>1?'s':''} on this question. Ask ONE only if a real interviewer would: the answer was vague, missed a key point, or made a claim worth testing${x.level==='Hard'?', or it was solid and you want to push on edge cases, scale or trade-offs':''}.${x.level==='Basic'?' At Basic level follow up only when the answer is clearly incomplete, and keep it simple.':''} One or two spoken sentences that build on what they said. Otherwise "".`:'Do not ask a follow-up: use "".'}
+1. Light feedback on the candidate's latest answer, spoken to them as "you". "good": what worked, quoting or naming the exact point, or "" if nothing did. "fix": the single change that would improve the answer most, concrete enough to act on now (say what to add, cut or correct), or "" if it needs none. Each is one sentence under 25 words. If something was factually wrong, "fix" must correct it. No scores or general praise.
+2. ${left>0?`You may ask up to ${left} more follow-up${left>1?'s':''} on this question. Ask ONE only if a real interviewer would: the answer was vague, missed a key point, or made a claim worth testing${x.level==='Hard'?', or it was solid and you want to push on edge cases, scale or trade-offs':''}.${x.level==='Basic'?' At Basic level follow up only when the answer is clearly incomplete, and keep it simple.':''} One spoken question under 30 words that builds on their own words and does not hint at the answer. Otherwise "".`:'Do not ask a follow-up: use "".'}
 
 Return ONLY JSON: {"good":"...","fix":"...","followUp":"..."}`;
 }
@@ -1123,7 +1163,7 @@ function ivBoot(hot){
 
 /* study store: one doc per topic, shared by Learn and Teach */
 const LGL={Basic:'core definitions, how it works and a simple example',Intermediate:'how it is used in practice, trade-offs and when to choose it',Hard:'internals, edge cases, failure modes and behaviour at scale'};
-const AUD=[['Basic','A beginner','Sam has never heard of it and asks what words and steps mean.'],['Intermediate','A junior colleague','Sam knows the basics and asks how, why and for examples.'],['Hard','An interviewer','A senior interviewer probes edge cases, trade-offs and loose wording.']];
+const AUD=[['Basic','A beginner','Sam is new to it and asks what words and steps mean.'],['Intermediate','A junior colleague','Sam knows the basics and asks how, why and for examples.'],['Hard','An interviewer','A senior interviewer probes edge cases, trade-offs and loose wording.']];
 const TMAX={Basic:2,Intermediate:2,Hard:3};
 const TD=[['accuracy','Accuracy'],['clarity','Clarity'],['completeness','Coverage'],['examples','Examples']];
 const PERS={Basic:'Sam, a curious beginner who has never heard of the topic. Sam asks simple questions about words or steps that were not explained',Intermediate:'Sam, a junior engineer who knows the basics. Sam asks how and why questions, and for a concrete example when one is missing',Hard:'a sharp senior interviewer. You probe edge cases, trade-offs, failure modes and imprecise wording'};
@@ -1153,12 +1193,12 @@ function stGet(t){const k=skey(t.topic);
   return ST[k]||(ST[k]={key:k,topic:String(t.topic).trim().slice(0,80),src:t.src||'Your topic',why:t.why||'',type:t.type||'',lesson:null,check:null,teach:[],createdAt:Date.now(),updatedAt:Date.now()})}
 const lastGrade=s=>(s?.teach||[]).filter(t=>t.grade).slice(-1)[0]?.grade||null;
 const UPS=['sql','nosql','aws','gcp','etl','nlp','llm','ci/cd','oop','tdd','ux','sap','rest','grpc','ios','html','css','php','a/b testing','api design'];
-const skillName=k=>UPS.includes(k)?k.replace(/^[a-z/]+/,m=>m.toUpperCase()):/^[a-z]/.test(k)?k[0].toUpperCase()+k.slice(1):k;
+const skillName=k=>k==='graphql'?'GraphQL':UPS.includes(k)?k.replace(/^[a-z/]+/,m=>m.toUpperCase()):/^[a-z]/.test(k)?k[0].toUpperCase()+k.slice(1):k;
 function topicPool(){
   const out=[],seen=new Set(),add=(topic,src,why,type)=>{topic=String(topic||'').trim();if(!topic)return;const k=skey(topic);if(seen.has(k))return;seen.add(k);
     out.push({topic:ST[k]?.topic||topic,key:k,src,why:why||'',type:type||''})};
   WEAK.forEach(w=>add(w.topic,w.count>1?`Flagged in ${w.count} interviews`:'Flagged in an interview',w.why,w.type));
-  (match()?.miss||[]).forEach(k=>add(skillName(k),'The job asks for it; your resume does not show it'));
+  (match()?.miss||[]).forEach(k=>add(skillName(k),'In the job, not on your resume'));
   (P.brief?.topics||[]).forEach(t=>add(t,'Likely interview topic'));
   stList().forEach(s=>add(s.topic,s.src||'Your topic',s.why,s.type));
   return out;
@@ -1172,18 +1212,18 @@ function lessonPrompt(s,level){
   return `You are a patient, expert tutor preparing a candidate for a ${P.role||'software'} interview${P.company?' at '+P.company:''}. Teach the topic "${s.topic}" at ${level} level: ${LGL[level]}.
 Why it came up: ${s.why||s.src||'the candidate chose it'}.
 Candidate experience: ${P.years||'not given'}.
-Write for someone who will be asked about this in an interview: plain words, concrete, no filler. Tie examples to the target role's day-to-day work and, where it fits naturally, to projects on their resume. Never invent facts about the candidate.
+Write for someone who will be asked about this in an interview: plain words, concrete, no filler. Every sentence must teach something; never say the same point twice. The whole lesson should take about three minutes to read. Tie examples to the target role's day-to-day work and, where it fits naturally, to projects on their resume. Never invent facts about the candidate.
 
 Return ONLY JSON:
-{"summary":"one sentence: what it is",
-"why":"one or two sentences on why interviewers ask about it for this role",
-"sections":[{"h":"short heading","body":"60 to 120 words"}],
-"example":{"title":"short title","body":"a worked example from the role's real work, 80 to 150 words; short code or pseudocode only if the topic is about code, with line breaks"},
-"pitfalls":["3 common mistakes or misconceptions, one sentence each"],
-"interview":{"q":"a typical interview question on it at this level","a":"a strong 60 to 100 word spoken answer, first person"},
-"keyPoints":["4 to 6 points a good explanation of this topic must cover"],
+{"summary":"one sentence under 25 words: what it is",
+"why":"one sentence on what interviewers learn by asking it for this role",
+"sections":[{"h":"short heading","body":"40 to 75 words"}],
+"example":{"title":"short title","body":"a worked example from the role's real work, 60 to 100 words; short code or pseudocode only if the topic is about code, with line breaks"},
+"pitfalls":["3 common mistakes, each under 20 words, with the correct version"],
+"interview":{"q":"a typical interview question on it at this level","a":"a strong 50 to 80 word spoken answer, first person, answer first"},
+"keyPoints":["4 or 5 points a good explanation must cover, each under 14 words"],
 "checks":[{"q":"question","options":["four options"],"answer":0,"why":"one sentence on why the answer is right"}]}
-Use 3 or 4 sections and exactly 3 checks. "answer" is the index of the correct option; vary its position.
+Use exactly 3 sections and exactly 3 checks. Checks must test understanding (apply it, compare it, spot the mistake), not recall of a definition, with believable wrong options of similar length. "answer" is the index of the correct option; vary its position.
 
 Candidate resume, for context:
 ${(P.resume||'Not given.').slice(0,3000)}`;
@@ -1205,9 +1245,9 @@ function lnRender(){
   if($('#v-learn').hidden)return;
   const pool=topicPool();
   if(LN.key&&!pool.some(t=>t.key===LN.key))pool.unshift({topic:LN.topic,key:LN.key,src:LN.src});
-  $('#lnTopics').innerHTML=pool.length?`<ul class="tlist">${pool.slice(0,30).map(t=>{const st=stStatus(ST[t.key]);
-    return `<li><button type="button" class="trow" data-lt="${esc(t.key)}" aria-pressed="${LN.key===t.key}"><b>${esc(t.topic)}</b><small>${esc(t.src)}${st?' · '+esc(st):''}</small></button></li>`}).join('')}</ul>`
-    :'<div class="empty">No topics yet. Finish a scored mock interview, add a job description to your profile, or type a topic above.</div>';
+  $('#lnTopics').innerHTML=pool.length?`<ul class="tlist">${cap(pool,'pool',TOPN).map(t=>{const st=stStatus(ST[t.key]);
+    return `<li><button type="button" class="trow" data-lt="${esc(t.key)}" aria-pressed="${LN.key===t.key}"><b>${esc(t.topic)}</b><small>${esc(t.src)}${st?' · '+esc(st):''}</small></button></li>`}).join('')}</ul>${pool.length>TOPN?`<button type="button" class="btn sm alt more" data-more="pool">${MORE.pool?'Show fewer':'Show all '+pool.length}</button>`:''}`
+    :'<div class="empty">No topics yet. Type one above, or finish a mock interview.</div>';
   const has=!!LN.key;$('#lnEmpty').hidden=has;$('#lnPanel').hidden=!has;
   const s=ST[LN.key],L=s?.lesson;
   $('#lnBody').hidden=!has||!L;$('#lnCheck').hidden=!has||!L||!L.checks.length;
@@ -1216,24 +1256,24 @@ function lnRender(){
   $('#lnMeta').textContent=[LN.src,L?'Lesson at '+L.level+' level, '+sdate(L.at):''].filter(Boolean).join(' · ');
   $('#lnH').textContent=LN.topic;
   chipRow($('#lnLevel'),DIFFS,v=>v===LN.level,v=>{LN.level=v;lnRender()});
-  $('#lnLevelHint').textContent=LN.level+' covers '+LGL[LN.level]+'.';
+  $('#lnLevelHint').textContent=LN.level+': '+LGL[LN.level]+'.';
   const g=$('#lnGo');g.disabled=lnBusy||!sample;
   g.textContent=lnBusy?'Writing your lesson…':!L?'Build lesson':L.level!==LN.level?'Rebuild at '+LN.level:'Rebuild lesson';
   g.classList.toggle('brick',!L||L.level!==LN.level);g.classList.toggle('alt',!!L&&L.level===LN.level);
-  $('#lnHint').innerHTML=lnBusy?'<span class="wait"><i></i><i></i><i></i></span> About 20 seconds':!sample?'Open MockMentor inside Claude to build lessons. It uses your own Claude plan.':'';
+  $('#lnHint').innerHTML=lnBusy?'<span class="wait"><i></i><i></i><i></i></span> About 20 seconds':!sample?'Open MockMentor inside Claude to build lessons.':'';
   $('#lnErr').hidden=!LN.err;$('#lnErr').textContent=LN.err||'';
   lnListenRender();
   if(!L)return;
   const li=a=>a.map(x=>`<li>${esc(x)}</li>`).join('');
-  $('#lnBody').innerHTML=`${L.summary?`<p class="lede">${esc(L.summary)}</p>`:''}${L.why?`<p class="whyl"><b>Why interviewers ask:</b> ${esc(L.why)}</p>`:''}
+  put('#lnBody',`${L.summary?`<p class="lede">${esc(L.summary)}</p>`:''}${L.why?`<p class="whyl"><b>Why interviewers ask:</b> ${esc(L.why)}</p>`:''}
     ${L.sections.map(x=>`<h3>${esc(x.h)}</h3><p class="ans">${esc(x.body)}</p>`).join('')}
     ${L.example?`<div class="ex"><h3>Example: ${esc(L.example.title)}</h3><p class="ans">${esc(L.example.body)}</p></div>`:''}
     ${L.pitfalls.length?`<h3>Common mistakes</h3><ul class="list">${li(L.pitfalls)}</ul>`:''}
     ${L.keyPoints.length?`<h3>A good explanation covers</h3><ul class="list">${li(L.keyPoints)}</ul>`:''}
-    ${L.interview?`<h3>How an interviewer asks it</h3><p class="iq">${esc(L.interview.q)}</p><details class="model"><summary>A strong answer</summary><p class="ans">${esc(L.interview.a)}</p></details>`:''}`;
+    ${L.interview?`<h3>How an interviewer asks it</h3><p class="iq">${esc(L.interview.q)}</p><details class="model"><summary>A strong answer</summary><p class="ans">${esc(L.interview.a)}</p></details>`:''}`);
   if(!L.checks.length)return;
   const pk=L.picked||[],done=L.checks.every((c,i)=>pk[i]!=null),sc=L.checks.filter((c,i)=>pk[i]===c.answer).length;
-  $('#lnCheck').innerHTML=`<h2>Quick check</h2><p class="sub">${done?`You got ${sc} of ${L.checks.length}.`:'Three questions. Pick an answer to see if it is right.'}</p>`+
+  $('#lnCheck').innerHTML=`<h2>Quick check</h2><p class="sub">${done?`You got ${sc} of ${L.checks.length}.`:'Pick an answer to see if it is right.'}</p>`+
     L.checks.map((c,i)=>{const p=pk[i];return `<div class="ck"><p class="ckq">${i+1}. ${esc(c.q)}</p><div class="opts">${c.options.map((o,j)=>{
       const cls=p==null?'':j===c.answer?' right':j===p?' wrong':'';
       return `<button type="button" class="opt${cls}" data-ck="${i}" data-op="${j}" ${p!=null?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
@@ -1241,7 +1281,7 @@ function lnRender(){
     (done?`<div class="actions" style="margin-top:18px"><button class="btn brick" type="button" data-teach="${esc(LN.topic)}">Teach it back</button>
       <button class="btn alt" type="button" data-practise="${esc(LN.topic)}">Practise in a mock interview</button>
       <button class="btn alt" type="button" id="lnRetry">Try the check again</button></div>
-      <p class="hint" style="margin-top:10px">${sc===L.checks.length?'Full marks. Explaining it out loud is the next test.':'Reread the parts you missed, then try teaching it. Gaps show up fast when you explain.'}</p>`:'');
+      <p class="hint" style="margin-top:10px">${sc===L.checks.length?'Full marks. Next, explain it out loud.':'Reread the parts you missed, then teach it back.'}</p>`:'');
 }
 function lnListenRender(){
   const b=$('#lnListen'),L=ST[LN.key]?.lesson;if(!b)return;
@@ -1287,7 +1327,7 @@ ${kpText(s)}
 Conversation so far:
 ${convo(t)}
 
-Reply in character, as speech, in one or two sentences, to "you" the candidate. If anything they said was unclear, vague or wrong, or a key point is still missing, ask ONE question about it without giving the answer away. If the explanation now covers the topic well for someone like you, set "done" to true and just thank them briefly.${left<=1?' This is your last question.':''}
+Reply in character, as speech, in one or two sentences and under 35 words, to "you" the candidate. If anything they said was unclear, vague or wrong, or a key point is still missing, ask ONE question about the biggest such gap, using their own words, without giving the answer away. If the explanation now covers the topic well for someone like you, set "done" to true and just thank them briefly.${left<=1?' This is your last question.':''}
 Return ONLY JSON: {"say":"...","done":false}`;
 }
 function gradePrompt(s,t){
@@ -1299,7 +1339,7 @@ Score each from 0 to 10, calibrated for this listener. 5 is an average explanati
 - completeness: covers the key points for this level and answers the listener's questions
 - examples: concrete examples or analogies that make it stick
 
-Return ONLY JSON: {"accuracy":0,"clarity":0,"completeness":0,"examples":0,"summary":"2 sentences to the candidate as you","nailed":["2 or 3 specific things done well"],"missed":["0 to 4 key points left out or too thin"],"wrong":["0 to 3 statements that were incorrect or misleading, each followed by the correction"],"better":"a stronger explanation for this listener, 120 to 180 words, first person, the way it would be said out loud"}
+Return ONLY JSON: {"accuracy":0,"clarity":0,"completeness":0,"examples":0,"summary":"at most 2 sentences to the candidate as you, under 40 words, leading with the one change that would help most","nailed":["2 specific things done well, under 15 words each"],"missed":["0 to 3 key points left out or too thin, most important first, each under 15 words"],"wrong":["0 to 3 statements that were incorrect or misleading, each followed by the correction, under 25 words"],"better":"a stronger explanation for this listener, 90 to 130 words, first person, the way it would be said out loud"}
 
 CONVERSATION:
 ${convo(t)}`;
@@ -1319,18 +1359,19 @@ function tcRender(){
 }
 function tcSetupR(){
   $('#tcTitle').textContent='Teach it back';
-  const pool=topicPool().slice(0,16);
+  const all0=topicPool(),pool=cap(all0,'tpool',8);
   if(TC.pick&&!pool.some(t=>t.key===TC.pick)&&ST[TC.pick])pool.unshift({topic:ST[TC.pick].topic,key:TC.pick});
+  moreBtn('#tcTopics','tpool',all0.length,8);
   chipRow($('#tcTopics'),pool.map(t=>[t.key,t.topic]),v=>v===TC.pick&&!$('#tcCustom').value.trim(),v=>{TC.pick=v;$('#tcCustom').value='';tcRender()});
   if(!pool.length)$('#tcTopics').innerHTML='<span class="hint">No topics yet. Type one below.</span>';
   chipRow($('#tcAud'),AUD.map(([l,n])=>[l,n]),v=>v===TC.level,v=>{TC.level=v;tcRender()});
-  $('#tcAudHint').textContent=audOf(TC.level)[2]+' Up to '+TMAX[TC.level]+' questions back to you.';
+  $('#tcAudHint').textContent=audOf(TC.level)[2]+' Up to '+TMAX[TC.level]+' questions.';
   const ok=!!(TC.pick||$('#tcCustom').value.trim());
   $('#tcStart').disabled=tBusy||!sample||!ok;
-  $('#tcStartHint').textContent=!sample?'Open MockMentor inside Claude to teach. It uses your own Claude plan.':!ok?'Pick or type a topic.':'';
-  const all=Object.values(ST).flatMap(s=>(s.teach||[]).map(t=>({s,t}))).sort((a,b)=>(b.t.at||0)-(a.t.at||0)).slice(0,15);
+  $('#tcStartHint').textContent=!sample?'Open MockMentor inside Claude to teach.':!ok?'Pick or type a topic.':'';
+  const all=Object.values(ST).flatMap(s=>(s.teach||[]).map(t=>({s,t}))).sort((a,b)=>(b.t.at||0)-(a.t.at||0));moreBtn('#tcHist','thist',all.length,6);
   $('#tcHistEmpty').hidden=all.length>0;
-  $('#tcHist').innerHTML=all.map(({s,t})=>`<li><div><b>${esc(s.topic)}</b><small>${esc(audOf(t.level)[1])} · ${esc(when(t.at))} · ${t.status==='active'?'In progress':t.grade?'Graded':'Not graded'}</small></div>
+  $('#tcHist').innerHTML=cap(all,'thist',6).map(({s,t})=>`<li><div><b>${esc(s.topic)}</b><small>${esc(audOf(t.level)[1])} · ${esc(when(t.at))} · ${t.status==='active'?'In progress':t.grade?'Graded':'Not graded'}</small></div>
     ${t.grade?`<span class="pts">${+t.grade.overall}</span>`:''}
     <button class="btn sm${t.status==='active'?'':' alt'}" data-tact="${t.status==='active'?'cont':'view'}" data-k="${esc(s.key)}" data-id="${esc(t.id)}">${t.status==='active'?'Continue':'Review'}</button>
     <button class="btn sm alt" data-tact="del" data-k="${esc(s.key)}" data-id="${esc(t.id)}">Delete</button></li>`).join('');
@@ -1345,7 +1386,7 @@ function tcRunR(s,t){
   const last=[...t.turns].reverse().find(x=>x.who==='student');
   $('#tcWho').textContent=t.level==='Hard'?'Interviewer':'Sam';
   $('#tcQ').textContent=last?.text||'';
-  $('#tcRunSub').textContent=s.lesson?'Grading checks your explanation against the key points from your lesson.':'Tip: build a lesson on this topic first and grading also checks its key points.';
+  $('#tcRunSub').textContent=s.lesson?'Graded against the key points in your lesson.':'';
   $('#tcLog').innerHTML=t.turns.map(tTurn).join('');$('#tcSofar').hidden=t.turns.length<2;
   ['#tcSend','#tcDone','#tcLeave'].forEach(x=>$(x).disabled=tBusy);$('#tcA').readOnly=tBusy;
   $('#tcDone').hidden=!t.turns.some(x=>x.who==='you');
@@ -1360,17 +1401,19 @@ function tcReviewR(s,t){
     <button class="btn alt" type="button" data-learn="${esc(s.topic)}">${s.lesson?'Reread the lesson':'Study a lesson on it'}</button>
     <button class="btn alt" type="button" data-practise="${esc(s.topic)}">Practise in a mock interview</button>
     <button class="btn alt" type="button" id="tcBack">All topics</button></div>`;
+  let gh;
   if(!g){
-    $('#tcGrade').innerHTML=tBusy?'<h2>Grading your explanation</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> Claude is checking accuracy, clarity, coverage and examples. About 20 seconds.</p>'
+    gh=tBusy?'<h2>Grading your explanation</h2><p class="hint" style="margin-top:8px"><span class="wait"><i></i><i></i><i></i></span> About 20 seconds.</p>'
       :`<h2>Not graded yet</h2>${TC.err?`<p class="err">${esc(TC.err)}</p>`:''}<div class="actions" style="margin-top:10px"><button class="btn brick" type="button" id="tcRegrade" ${sample?'':'disabled'}>Grade it</button></div>`+acts;
   }else{
     const band=g.overall>=80?'You could teach this in an interview.':g.overall>=65?'Clear, with a few gaps to close.':g.overall>=50?'The core is there. Close the gaps below and try again.':'Study the lesson, then explain it again.';
-    $('#tcGrade').innerHTML=`<div class="rep"><div><h2>Teaching score</h2><div class="score"><b>${+g.overall}</b><span>out of 100</span></div><p class="hint">${esc(band)}</p><div class="dims">${dimsHtml(g,TD)}</div></div>
+    gh=`<div class="rep"><div><h2>Teaching score</h2><div class="score"><b>${+g.overall}</b><span>out of 100</span></div><p class="hint">${esc(band)}</p><div class="dims">${dimsHtml(g,TD)}</div></div>
       <div>${g.summary?`<p>${esc(g.summary)}</p>`:''}${g.nailed.length?`<h3>What you nailed</h3><ul class="list">${li(g.nailed)}</ul>`:''}
       ${g.missed.length?`<h3>What you missed</h3><ul class="list">${li(g.missed)}</ul>`:''}
       ${g.wrong.length?`<h3>Corrections</h3><ul class="list wrongl">${li(g.wrong)}</ul>`:''}
       ${g.better?`<details class="model"><summary>A stronger explanation</summary><p class="ans">${esc(g.better)}</p></details>`:''}</div></div>`+acts;
   }
+  put('#tcGrade',gh);
   $('#tcTrans').innerHTML=`<h2>The conversation</h2><p class="sub">${esc(audOf(t.level)[1])} · ${esc(when(t.at))}</p><div class="log">${t.turns.map(tTurn).join('')}</div>`;
 }
 function sayT(t){
@@ -1564,7 +1607,7 @@ function vBoot(){
 /* routes */
 const VIEWS=['profile','interview','feedback','learn','teach'];
 function route(){
-  let r=location.hash.slice(1);if(!VIEWS.includes(r))r='profile';
+  let r=location.hash.slice(1);if(!VIEWS.includes(r))r=P.role&&P.updatedAt?'interview':'profile';
   document.querySelectorAll('nav.rail a').forEach(a=>a.dataset.r===r?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   VIEWS.forEach(v=>$('#v-'+v).hidden=v!==r);
   if(route.last&&route.last!==r)leaveRun();route.last=r;
@@ -1593,7 +1636,7 @@ function start(hot){
   $('#pf').addEventListener('submit',e=>{e.preventDefault();save()});
   $('#clearBtn').onclick=e=>twoTap(e.currentTarget,'Clear all',()=>{P={...blank};dirty=true;fill();toast('Cleared. Save to keep it empty.')},'Tap again to clear');
   $('#aiBtn').onclick=brief;
-  if(P.brief)$('#aiBtn').textContent='Refresh my readiness brief';
+  if(P.brief)$('#aiBtn').textContent='Refresh my brief';
   addEventListener('hashchange',route);route();
   window.claude?.hot?.snapshot?.(()=>({P,dirty,iv:{IV,cur,ivMode,draft:$('#ivA').value},ln:{...LN,err:''},tc:{mode:TC.mode,key:TC.key,id:TC.id,pick:TC.pick,level:TC.level,draft:$('#tcA').value}}));
   connect();install();
